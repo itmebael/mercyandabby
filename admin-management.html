@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gcord User Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #0052CC;
+    --blue-soft: #3D8BFF;
+    --ink: #0A2540;
+    --muted: #5C7088;
+    --line: #E3E8F0;
+    --success: #00B67A;
+    --danger: #D64545;
+    --warning: #D97706;
+  }
+  body {
+    min-height: 100vh;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 8% 6%, rgba(61,139,255,0.24), transparent 30%),
+      radial-gradient(circle at 92% 18%, rgba(0,182,122,0.16), transparent 28%),
+      linear-gradient(135deg, #F7FBFF 0%, #EEF5FF 48%, #F9FBFE 100%);
+  }
+  .app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .sidebar {
+    margin: 16px 0 16px 16px;
+    height: calc(100vh - 32px);
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 16px;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 22px;
+    background: linear-gradient(155deg, rgba(0,82,204,0.88), rgba(0,54,140,0.78));
+    box-shadow: 0 24px 54px -28px rgba(0,52,140,0.62);
+    backdrop-filter: blur(18px);
+  }
+  .side-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.24);
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.18);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+  }
+  .brand-text strong { display: block; font-size: 14px; font-weight: 700; }
+  .brand-text span { display: block; font-size: 13px; line-height: 1.3; }
+  .menu-title { font-size: 14px; opacity: 0.78; padding: 0 8px; }
+  .menu { display: flex; flex-direction: column; gap: 8px; }
+  .menu a {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    color: white;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 1.25;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+  .menu a:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.18);
+    transform: translateX(2px);
+  }
+  .menu a.active {
+    background: rgba(255,255,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+  }
+  .menu svg { flex: 0 0 auto; }
+  .main { min-width: 0; padding: 22px clamp(20px, 3vw, 42px) 34px; }
+  .page { max-width: 1440px; margin: 0 auto; }
+  .add-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid rgba(10,37,64,0.12);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    box-shadow: 0 10px 24px -18px rgba(10,37,64,0.55);
+    cursor: pointer;
+  }
+  .page-banner {
+    background: rgba(255,255,255,0.82);
+    border: 1px solid rgba(10,37,64,0.18);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 18px 48px -34px rgba(10,37,64,0.5);
+  }
+  .page-banner h1 {
+    font-size: clamp(18px, 2vw, 26px);
+    font-weight: 800;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    min-height: 110px;
+    background: rgba(255,255,255,0.82);
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 18px 42px -32px rgba(10,37,64,0.55);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .stat-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+  }
+  .stat-icon.admins { background: #E8F1FF; color: #1D5BD6; }
+  .stat-icon.active { background: #E4F8EF; color: #0F9B6A; }
+  .stat-icon.inactive { background: #FDEAEA; color: #DC2626; }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .stat-value {
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(10,37,64,0.14);
+    border-radius: 12px;
+  }
+  .search-box input {
+    border: 0;
+    outline: 0;
+    width: 100%;
+    font: inherit;
+    font-size: 14px;
+    background: transparent;
+    color: var(--ink);
+  }
+  .role-filter {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: #D9EAFF;
+    color: #0A2540;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .table-shell {
+    background: rgba(234,245,255,0.72);
+    border: 1px solid rgba(125,145,239,0.28);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 18px 48px -34px rgba(10,37,64,0.5);
+  }
+  .table-head,
+  .table-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr) minmax(0, .9fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 14px 16px;
+  }
+  .table-head {
+    background: rgba(226,232,240,0.9);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #334155;
+  }
+  .table-row {
+    background: rgba(255,255,255,0.88);
+    border-top: 1px solid rgba(125,145,239,0.22);
+  }
+  .name { font-weight: 700; }
+  .role-pill {
+    width: max-content;
+    min-width: 72px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #1D5BD6;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .action-btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .action-btn.delete { background: #FDEAEA; color: #DC2626; }
+  .action-btn.deactivate { background: #FFF4E0; color: #D97706; }
+  .action-btn.activate { background: #E4F8EF; color: #0F9B6A; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .status-pill.active { background: #E4F8EF; color: #0F9B6A; }
+  .status-pill.inactive { background: #FDEAEA; color: #DC2626; }
+  .status-pill.pending { background: #FFF4E0; color: #D97706; }
+  .status-pill.rejected { background: #FDEAEA; color: #DC2626; }
+  .status-pill.verified { background: #E8F1FF; color: #1D5BD6; }
+  .table-row { cursor: pointer; }
+  .table-row:hover { background: #F8FBFF; }
+  .table-row.inactive-row { opacity: 0.72; }
+
+  .detail-modal {
+    width: min(720px, calc(100vw - 28px));
+    max-height: min(90vh, 860px);
+    overflow: auto;
+    background: #fff;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 28px 80px rgba(15,23,42,.18);
+  }
+  .detail-modal h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+  .detail-modal .sub { margin: 0 0 16px; color: #64748B; font-size: 13px; font-weight: 600; }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .photo-card {
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 12px;
+    background: #F8FAFC;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .photo-card strong {
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .photo-card img,
+  .photo-card .photo-empty {
+    width: 100%;
+    flex: 1;
+    min-height: 180px;
+    max-height: 260px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #E2E8F0;
+  }
+  .photo-empty {
+    display: grid;
+    place-items: center;
+    color: #94A3B8;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .info-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .info-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid #EEF2F7;
+  }
+  .info-row b { font-size: 12px; color: #64748B; font-weight: 800; }
+  .info-row span { font-size: 14px; font-weight: 700; color: #0F172A; overflow-wrap: anywhere; }
+  .detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rejection-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid #efc9d0;
+    border-radius: 12px;
+    background: #fff7f8;
+  }
+  .rejection-form[hidden] { display: none; }
+  .rejection-form label { font-size: 14px; font-weight: 700; color: #752233; }
+  .rejection-form textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f172a;
+    font: inherit;
+    resize: vertical;
+  }
+  .rejection-form textarea:focus-visible { outline: 2px solid #0052cc; outline-offset: 2px; }
+  .rejection-form .detail-actions { margin-top: 4px; }
+  .detail-modal .btn.reject-action { background: #fdeaea; color: #a6192e; }
+  .detail-modal .btn.confirm-rejection { background: #a6192e; color: #fff; }
+  @media (max-width: 640px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .info-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media (max-width: 900px) {
+    .table-head { display: none; }
+    .table-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .table-row > *::before {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .name::before { content: "User"; }
+    .role-cell::before { content: "Role"; }
+    .status-cell::before { content: "Verification"; }
+    .actions::before { content: "Actions"; }
+    .actions { justify-content: flex-start; }
+  }
+  @media (max-width: 840px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      margin: 12px;
+      border-radius: 18px;
+    }
+    .main { padding: 12px; }
+  }
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: 1fr; }
+  }
+
+  .backdrop {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(10,25,48,.45); backdrop-filter: blur(4px); z-index: 120; padding: 20px;
+  }
+  .backdrop.active { display: flex; }
+  .modal {
+    width: min(480px, 100%); background: #fff; border-radius: 20px; padding: 22px;
+    box-shadow: 0 28px 80px rgba(15,23,42,.18); max-height: calc(100vh - 40px); overflow: auto;
+  }
+  .modal h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+  .modal .sub { color: #64748B; font-size: 13px; margin-bottom: 16px; }
+  .form-grid { display: grid; gap: 12px; }
+  .form-grid.two { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 700; color: #475569; }
+  .required-mark { color: #DC2626; }
+  .field input, .field select {
+    box-sizing: border-box; width: 100%; min-width: 0; height: 44px; border: 1px solid rgba(10,37,64,.14); border-radius: 12px;
+    padding: 0 14px; font: inherit; font-size: 14px; outline: 0; background: #fff;
+  }
+  .field small { color: #64748B; font-size: 11px; }
+  .location-status { margin: 0; color: #64748B; font-size: 12px; }
+  .password-field { position: relative; }
+  .password-field > input { padding-right: 48px !important; }
+  .password-toggle { position: absolute; right: 7px; top: 5px; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: #64748B; cursor: pointer; }
+  .password-toggle:hover { background: #F1F5F9; color: #1D5BD6; }
+  .password-toggle svg { width: 18px; height: 18px; }
+  .password-meter { height: 7px; margin-top: 9px; overflow: hidden; border-radius: 99px; background: #E5E7EB; }
+  .password-meter-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: #DC2626; transition: width .2s, background .2s; }
+  .password-strength { display: flex; justify-content: flex-end; margin-top: 4px; color: #64748B; font-size: 11px; font-weight: 700; }
+  .password-strength[data-strength="weak"] { color: #B91C1C; }
+  .password-strength[data-strength="fair"] { color: #B45309; }
+  .password-strength[data-strength="strong"] { color: #15803D; }
+  .password-rules { display: grid; gap: 5px; margin: 9px 0 2px; padding: 10px 12px; border-radius: 10px; background: #F8FAFC; list-style: none; }
+  .password-rules-title { margin-bottom: 2px; color: #475569; font-size: 12px; font-weight: 700; }
+  .password-rules li { color: #64748B; font-size: 12px; }
+  .password-rules li::before { content: '×'; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 7px; border: 1px solid #94A3B8; border-radius: 50%; font-weight: 700; }
+  .password-rules li.met { color: #15803D; }
+  .password-rules li.met::before { content: '✓'; border-color: #16A34A; }
+  .field.invalid input, .field.invalid select { border-color: #DC2626; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .btn {
+    min-height: 42px; padding: 0 16px; border: 0; border-radius: 12px;
+    font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: #1D5BD6; color: #fff; }
+  .btn.ghost { background: #F1F5F9; color: #475569; }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 200; display: none;
+    padding: 14px 16px; border-radius: 12px; background: #0F9B6A; color: #fff;
+    font-size: 13px; font-weight: 700;
+  }
+  .toast.show { display: block; }
+  .toast.err { background: #DC2626; }
+  .loading-note { color: #64748B; font-weight: 600; padding: 16px; }
+
+  /* Staff dashboard visual language for account administration. */
+  body {
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(184,206,255,0.5), transparent 50%),
+      radial-gradient(ellipse at 95% 35%, rgba(169,195,255,0.4), transparent 45%),
+      linear-gradient(130deg, #F2F6FF, #E7EEFF 60%, #F6F8FF);
+    background-attachment: fixed;
+  }
+  .main { background: transparent; }
+  .sidebar {
+    background: linear-gradient(155deg, rgba(40,91,233,0.93), rgba(23,57,156,0.87));
+    border-color: rgba(255,255,255,0.31);
+    box-shadow: 0 22px 50px -24px rgba(23,57,156,0.56);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+  .page { max-width: 1440px; }
+  .add-user {
+    min-height: 44px;
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.76);
+    color: #214BC2;
+    box-shadow: 0 10px 24px -18px rgba(40,73,136,0.5);
+  }
+  .add-user:hover { background: #fff; transform: translateY(-1px); }
+  .page-banner {
+    position: relative;
+    overflow: hidden;
+    min-height: 136px;
+    padding: 24px;
+    margin-bottom: 22px;
+    border-radius: 22px;
+    border-color: rgba(255,255,255,0.44);
+    color: white;
+    background: linear-gradient(115deg, rgba(40,91,233,0.93), rgba(25,60,178,0.9));
+    box-shadow: 0 18px 40px -20px rgba(32,77,192,0.5);
+  }
+  .page-banner .add-user { position: absolute; top: 18px; right: 18px; z-index: 2; }
+  .page-banner::before { content: 'ACCOUNT OPERATIONS'; display: block; margin-bottom: 8px; color: #DCE8FF; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+  .page-banner::after { content: ''; position: absolute; width: 220px; height: 220px; right: 8%; top: -112px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; box-shadow: 0 0 0 24px rgba(255,255,255,.05), 0 0 0 48px rgba(255,255,255,.035); pointer-events: none; }
+  .page-banner h1 { position: absolute; left: 24px; bottom: 24px; z-index: 1; color: white; font-size: clamp(22px, 2.3vw, 32px); letter-spacing: -.035em; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .stat-card { min-height: 154px; padding: 20px; border-radius: 22px; background: rgba(233,247,255,.82); border-color: rgba(255,255,255,.93); box-shadow: 0 14px 32px -24px rgba(49,94,141,.38), inset 0 1px 0 rgba(255,255,255,.68); }
+  .stat-label { color: #56718B; font-size: 11px; letter-spacing: .045em; }
+  .stat-value { margin-top: 10px; font-size: clamp(23px, 2.4vw, 34px); letter-spacing: -.035em; }
+  .section-title { margin: 0 0 12px; font-size: 15px; letter-spacing: -.015em; }
+  .filters { padding: 14px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,.86); border-radius: 18px; background: rgba(255,255,255,.66); box-shadow: 0 15px 45px -28px rgba(40,73,136,.4), inset 0 1px 0 rgba(255,255,255,.7); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+  .search-box { height: 46px; border-color: rgba(255,255,255,.88); background: rgba(249,252,255,.86); border-radius: 12px; }
+  .role-filter { min-height: 46px; border: 1px solid #D5E4FF; background: #E8F1FF; color: #214BC2; }
+  .table-shell { border: 1px solid rgba(255,255,255,.88); border-radius: 22px; background: rgba(234,246,255,.74); box-shadow: 0 15px 45px -28px rgba(40,73,136,.4), inset 0 1px 0 rgba(255,255,255,.66); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .table-head { background: rgba(226,237,250,.72); color: #56718B; }
+  .table-row { background: rgba(249,252,255,.84); border-color: #E3EDF6; }
+  .table-row:hover { background: rgba(255,255,255,.96); }
+  @media (max-width: 1050px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .stat-card { padding: 15px; border-radius: 18px; } }
+  @media (max-width: 360px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+</style>
+  <link rel="stylesheet" href="responsive.css" />
+<script src="form-validation.js" defer></script>
+<script src="record-pagination.js" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="admin-workspace.css">
+</head>
+<body class="admin-workspace">
+<div class="app">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <div class="page">
+      <div class="page-banner">
+        <h1>User Management</h1>
+        <button class="add-user" id="addUserBtn" type="button">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Add user
+        </button>
+      </div>
+
+      <section class="stats" aria-label="Account statistics">
+        <article class="stat-card">
+          <div class="stat-head">
+            <div class="stat-icon admins" aria-hidden="true">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/>
+                <path d="M2.5 19c0-3 2.5-5 6.5-5s6.5 2 6.5 5"/>
+                <path d="M15 14.5c2.4.3 4.5 1.7 4.5 4.5"/>
+              </svg>
+            </div>
+            <span class="stat-label">Total Admins</span>
+          </div>
+          <strong class="stat-value" id="statTotalAdmins">0</strong>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-head">
+            <div class="stat-icon active" aria-hidden="true">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/>
+              </svg>
+            </div>
+            <span class="stat-label">Active Account</span>
+          </div>
+          <strong class="stat-value" id="statActive">0</strong>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-head">
+            <div class="stat-icon inactive" aria-hidden="true">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/>
+              </svg>
+            </div>
+            <span class="stat-label">Rejected Account</span>
+          </div>
+          <strong class="stat-value" id="statRejected">0</strong>
+        </article>
+
+      </section>
+
+      <h2 class="section-title">All Accounts</h2>
+
+      <div class="filters">
+        <label class="search-box">
+          <svg width="18" height="18" fill="none" stroke="#64748B" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input id="adminSearch" type="search" placeholder="Search name" />
+        </label>
+        <select class="role-filter" id="roleFilter" aria-label="Filter by role">
+          <option value="all">All Roles</option>
+          <option value="admin">Admin</option>
+          <option value="staff">Staff</option>
+        </select>
+      </div>
+
+      <div class="table-shell">
+        <div class="table-head">
+          <span>User</span>
+          <span>Role</span>
+          <span>Verification</span>
+          <span style="text-align:right;">Actions</span>
+        </div>
+        <div id="adminTable"><div class="loading-note">Loading accounts from database…</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="backdrop" id="addUserModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addUserTitle">
+    <h2 id="addUserTitle">Create Account</h2>
+    <p class="sub">New account will be saved to Supabase.</p>
+    <p class="sub required-note"><span class="required-mark" aria-hidden="true">*</span> Required field</p>
+    <form id="addUserForm" class="form-grid" novalidate>
+      <div class="form-grid two">
+        <div class="field">
+          <label for="lastName">Last Name <span class="required-mark" aria-label="required">*</span></label>
+          <input id="lastName" name="last_name" class="name-input" autocomplete="family-name" required />
+        </div>
+        <div class="field">
+          <label for="middleName">Middle Name</label>
+          <input id="middleName" name="middle_name" class="name-input" autocomplete="additional-name" />
+        </div>
+      </div>
+      <div class="form-grid two">
+        <div class="field">
+          <label for="firstName">First Name <span class="required-mark" aria-label="required">*</span></label>
+          <input id="firstName" name="first_name" class="name-input" autocomplete="given-name" required />
+        </div>
+        <div class="field">
+          <label for="suffix">Suffix</label>
+          <input id="suffix" name="extension_name" class="name-input" autocomplete="honorific-suffix" placeholder="Jr., Sr., II, III" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="birthday">Date of Birth <span class="required-mark" aria-label="required">*</span></label>
+        <input id="birthday" name="birthday" type="date" autocomplete="bday" required />
+      </div>
+      <div class="form-grid two">
+        <div class="field">
+          <label for="sex">Sex <span class="required-mark" aria-label="required">*</span></label>
+          <select id="sex" name="sex" required>
+            <option value="" selected disabled>Select sex</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="civilStatus">Civil Status <span class="required-mark" aria-label="required">*</span></label>
+          <select id="civilStatus" name="civil_status" required>
+            <option value="" selected disabled>Select civil status</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+            <option value="Widowed">Widowed</option>
+            <option value="Separated">Separated</option>
+            <option value="Divorced">Divorced</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="adminRegion">Region <span class="required-mark" aria-label="required">*</span></label>
+        <select id="adminRegion" name="address_region" required><option value="">Loading regions…</option></select>
+      </div>
+      <div class="field">
+        <label for="adminProvince">Province <span class="required-mark" aria-label="required">*</span></label>
+        <select id="adminProvince" name="address_province" required disabled><option value="">Select a region first</option></select>
+      </div>
+      <div class="field">
+        <label for="adminCity">City / Municipality <span class="required-mark" aria-label="required">*</span></label>
+        <select id="adminCity" name="address_city" required disabled><option value="">Select a province first</option></select>
+      </div>
+      <div class="field">
+        <label for="adminBarangay">Barangay <span class="required-mark" aria-label="required">*</span></label>
+        <select id="adminBarangay" name="address_barangay" required disabled><option value="">Select a city / municipality first</option></select>
+      </div>
+      <div class="field">
+        <label for="addressStreet">Street / Sitio / Purok <span>(optional)</span></label>
+        <input id="addressStreet" name="address_street" class="name-input" maxlength="160" autocomplete="street-address" placeholder="House no., street, sitio, or purok" />
+      </div>
+      <p id="adminLocationStatus" class="location-status" role="status" aria-live="polite" hidden></p>
+      <div class="field">
+        <label for="email">Email Address <span class="required-mark" aria-label="required">*</span></label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div class="field">
+        <label for="phone">Mobile Number</label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" value="+63 " maxlength="14" placeholder="+63 9123456789" aria-describedby="phoneHelp" />
+        <small id="phoneHelp">Use +63 followed by 10 digits.</small>
+      </div>
+      <div class="form-grid two">
+        <div class="field">
+          <label for="role">Role <span class="required-mark" aria-label="required">*</span></label>
+          <select id="role" name="role" required>
+            <option value="staff">Staff</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="password">Temporary Password <span class="required-mark" aria-label="required">*</span></label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" minlength="8" required placeholder="Min. 8 characters" />
+          <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <div class="password-meter" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="addPasswordMeter" class="password-meter-fill"></span></div>
+          <div id="addPasswordStrength" class="password-strength" aria-live="polite"></div>
+          <ul id="addPasswordRules" class="password-rules" aria-label="Password requirements">
+            <li class="password-rules-title">Password must contain:</li>
+            <li data-rule="length">At least 8 characters</li>
+            <li data-rule="upper">One uppercase letter (A–Z)</li>
+            <li data-rule="lower">One lowercase letter (a–z)</li>
+            <li data-rule="number">One number (0–9)</li>
+            <li data-rule="special">One special character</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" id="cancelAddUser">Cancel</button>
+        <button class="btn primary" type="submit" id="saveAddUser">Create Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="backdrop" id="userDetailModal" aria-hidden="true">
+  <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="userDetailTitle">
+    <h2 id="userDetailTitle">Account Details</h2>
+    <p class="sub" id="userDetailSub">Review account details and approve or reject the signup.</p>
+
+    <div class="info-list" id="detailInfo"></div>
+
+    <div class="detail-actions" id="accountDetailActions">
+      <button class="btn ghost" type="button" id="closeUserDetail">Close</button>
+      <button class="btn reject-action" type="button" id="rejectUserBtn" aria-controls="registrationRejectionForm" aria-expanded="false">Reject</button>
+      <button class="btn primary" type="button" id="verifyUserBtn">Approve</button>
+    </div>
+    <form class="rejection-form" id="registrationRejectionForm" hidden>
+      <label for="registrationRejectionReason">Rejection reason</label>
+      <textarea id="registrationRejectionReason" maxlength="500" placeholder="Explain why this account is being rejected" required></textarea>
+      <div class="detail-actions">
+        <button class="btn ghost" type="button" id="cancelUserRejection">Cancel</button>
+        <button class="btn confirm-rejection" type="submit">Confirm rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="supabase.vendor.js"></script>
+<script src="supabase-loader.js"></script>
+<script src="bcrypt.vendor.js"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-api.js"></script>
+<script src="admin-sidebar.js?v=20261012-system-logs-sidebar"></script>
+<script src="sidebar.js"></script>
+<link rel="stylesheet" href="location-dropdown.css">
+<script src="signup-location.js"></script>
+<script src="location-dropdown.js"></script>
+<script>
+(function () {
+  if (!GcordAPI.requireAuth({ adminOnly: true })) return;
+
+  var users = [];
+  var staffLabels = Object.create(null);
+  var table = document.getElementById('adminTable');
+  var search = document.getElementById('adminSearch');
+  var roleFilter = document.getElementById('roleFilter');
+  var modal = document.getElementById('addUserModal');
+  var form = document.getElementById('addUserForm');
+  var toast = document.getElementById('toast');
+
+  function showToast(msg, err) {
+    toast.textContent = msg;
+    toast.className = 'toast show' + (err ? ' err' : '');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { toast.className = 'toast'; }, 2800);
+  }
+
+  function roleLabel(role) {
+    if (role === 'admin' || role === 'super_admin') return 'Admin';
+    return 'Staff';
+  }
+
+  function toTitleCase(value) {
+    return String(value || '').toLowerCase().replace(/\b([a-z])/g, function (match) {
+      return match.toUpperCase();
+    }).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|X)\b/g, function (match) {
+      return match.toUpperCase();
+    });
+  }
+
+  function formatCompleteName(user) {
+    if (user.full_name) return user.full_name;
+    return [
+      user.first_name,
+      user.middle_name || user.middle_initial,
+      user.last_name,
+      user.extension_name
+    ].filter(Boolean).join(' ').trim();
+  }
+
+  function normalizeMobileInput(value) {
+    var digits = String(value || '').replace(/\D/g, '');
+    if (digits.indexOf('63') === 0) digits = digits.slice(2);
+    if (digits.charAt(0) === '0') digits = digits.slice(1);
+    digits = digits.slice(0, 10);
+    return '+63 ' + digits;
+  }
+
+  function getMobileDigits() {
+    var phone = document.getElementById('phone');
+    return phone.value.replace(/\D/g, '').replace(/^63/, '').slice(0, 10);
+  }
+
+  function updateStats(list) {
+    document.getElementById('statTotalAdmins').textContent = String(
+      list.filter(function (u) { return u.role === 'admin' || u.role === 'super_admin'; }).length
+    );
+    document.getElementById('statActive').textContent = String(
+      list.filter(function (u) { return u.status === 'active'; }).length
+    );
+    document.getElementById('statRejected').textContent = String(
+      list.filter(function (u) { return u.verification_status === 'rejected'; }).length
+    );
+  }
+
+  function verificationLabel(v) {
+    if (v === 'verified') return 'Approved';
+    if (v === 'rejected') return 'Rejected';
+    return 'Pending';
+  }
+
+  function verificationClass(v) {
+    if (v === 'verified') return 'verified';
+    if (v === 'rejected') return 'rejected';
+    return 'pending';
+  }
+
+  var selectedUserId = null;
+  var detailModal = document.getElementById('userDetailModal');
+
+  function setPhoto(imgEl, emptyEl, url) {
+    if (url) {
+      imgEl.src = url;
+      imgEl.hidden = false;
+      emptyEl.hidden = true;
+    } else {
+      imgEl.removeAttribute('src');
+      imgEl.hidden = true;
+      emptyEl.hidden = false;
+    }
+  }
+
+  function formatAccountTimestamp(timestamp, emptyLabel) {
+    if (!timestamp) return emptyLabel;
+    var date = GcordAPI.parseDatabaseTimestamp(timestamp);
+    if (isNaN(date.getTime())) return '—';
+    return date.toLocaleString('en-US', {
+      timeZone: 'Asia/Manila',
+      year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
+    }) + ' PHT';
+  }
+
+  function openUserDetail(user) {
+    selectedUserId = user.id;
+    var label = staffLabels[String(user.id)] || roleLabel(user.role);
+    document.getElementById('userDetailTitle').textContent = 'Demo Profile — ' + label;
+    document.getElementById('userDetailSub').textContent =
+      'Personal details are examples. Account status and review actions apply to the selected account.';
+
+    var rows = [
+      ['Name', 'Demo ' + label],
+      ['Email', label.toLowerCase().replace(/\s+/g, '-') + '@example.invalid'],
+      ['Phone', '09XX XXX XXXX'],
+      ['Role', roleLabel(user.role)],
+      ['Account Status', user.status === 'inactive' ? 'Inactive' : 'Active'],
+      ['Approval', verificationLabel(user.verification_status)],
+      ['Created (demo)', formatAccountTimestamp('2026-01-05T01:00:00Z', '—')],
+      ['Last Login (demo)', formatAccountTimestamp('2026-01-06T02:30:00Z', '—')]
+    ];
+
+    document.getElementById('detailInfo').innerHTML = rows.map(function (r) {
+      return '<div class="info-row"><b>' + escapeHtml(r[0]) + '</b><span>' + escapeHtml(r[1]) + '</span></div>';
+    }).join('');
+
+    var verifyBtn = document.getElementById('verifyUserBtn');
+    var rejectBtn = document.getElementById('rejectUserBtn');
+    var alreadyVerified = user.verification_status === 'verified';
+    verifyBtn.hidden = alreadyVerified;
+    rejectBtn.hidden = user.verification_status === 'rejected';
+    setRejectionFormOpen(false);
+
+    detailModal.classList.add('active');
+    detailModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function escapeHtml(value) {return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function closeUserDetail() {
+    selectedUserId = null;
+    detailModal.classList.remove('active');
+    detailModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function render() {
+    var q = (search.value || '').trim().toLowerCase();
+    var role = roleFilter.value;
+    var rows = users.filter(function (u) {
+      var name = formatCompleteName(u).toLowerCase();
+      var label = (staffLabels[String(u.id)] || '').toLowerCase();
+      var matchName = !q || name.indexOf(q) !== -1 || label.indexOf(q) !== -1;
+      var matchRole = role === 'all' || u.role === role ||
+        (role === 'admin' && u.role === 'super_admin');
+      return matchName && matchRole;
+    });
+
+    table.innerHTML = rows.map(function (u) {
+      var name = escapeHtml(staffLabels[String(u.id)] || formatCompleteName(u));
+      var active = u.status !== 'inactive';
+      var v = u.verification_status || 'pending';
+      var statusPill = '<span class="status-pill ' + verificationClass(v) + '">' + verificationLabel(v) + '</span>';
+      var actionBtn;
+
+      if (active) {
+        actionBtn =
+          '<button class="action-btn deactivate" type="button" data-action="deactivate" title="Deactivate" aria-label="Deactivate ' + name + '">' +
+            '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>' +
+          '</button>';
+      } else {
+        actionBtn =
+          '<button class="action-btn activate" type="button" data-action="activate" title="Activate" aria-label="Activate ' + name + '">' +
+            '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>' +
+          '</button>';
+      }
+
+      return '' +
+        '<div class="table-row' + (active ? '' : ' inactive-row') + '" data-id="' + u.id + '">' +
+          '<div class="name">' + name + '</div>' +
+          '<div class="role-cell"><span class="role-pill">' + roleLabel(u.role) + '</span></div>' +
+          '<div class="status-cell">' + statusPill + '</div>' +
+          '<div class="actions">' +
+            '<button class="btn ghost" type="button" data-action="review">Review</button>' +
+            actionBtn +
+          '</div>' +
+        '</div>';
+    }).join('') || '<div class="table-row"><div style="grid-column:1/-1;color:#64748B;">No accounts found.</div></div>';
+  }
+
+  async function loadUsers() {
+    try {
+      users = await GcordAPI.listUsers();
+      staffLabels = GcordAPI.numberedStaffLabels(users);
+      updateStats(users);
+      render();
+    } catch (err) {
+      table.innerHTML = '<div class="loading-note">Failed to load users: ' + (err.message || err) + '</div>';
+      showToast('Failed to fetch users from database.', true);
+    }
+  }
+
+  function openModal() {
+    form.reset();
+    document.getElementById('password').dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('adminRegion').value = '';
+    document.getElementById('adminProvince').replaceChildren(new Option('Select a region first', ''));
+    document.getElementById('adminProvince').disabled = true;
+    document.getElementById('adminProvince').required = true;
+    document.getElementById('adminCity').replaceChildren(new Option('Select a province first', ''));
+    document.getElementById('adminCity').disabled = true;
+    document.getElementById('adminBarangay').replaceChildren(new Option('Select a city / municipality first', ''));
+    document.getElementById('adminBarangay').disabled = true;
+    document.getElementById('adminLocationStatus').hidden = true;
+    document.getElementById('status').value = 'active';
+    document.getElementById('role').value = 'staff';
+    document.getElementById('phone').value = '+63 ';
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal() {
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('addUserBtn').addEventListener('click', openModal);
+  document.getElementById('cancelAddUser').addEventListener('click', closeModal);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.name-input'), function (input) {
+    input.addEventListener('input', function () {
+      var start = input.selectionStart;
+      var before = input.value;
+      input.value = toTitleCase(input.value);
+      if (document.activeElement === input && start != null) {
+        var offset = input.value.length - before.length;
+        input.setSelectionRange(start + offset, start + offset);
+      }
+    });
+    input.addEventListener('blur', function () {
+      input.value = toTitleCase(input.value.trim().replace(/\s+/g, ' '));
+    });
+  });
+
+  function wirePasswordFeedback(inputId, rulesId, meterId, strengthId, minimumLength) {
+    var input = document.getElementById(inputId);
+    var rules = document.getElementById(rulesId);
+    var meter = document.getElementById(meterId);
+    var strength = document.getElementById(strengthId);
+    var progress = input.parentElement.querySelector('[role="progressbar"]');
+    input.addEventListener('input', function () {
+      var value = input.value;
+      var checks = {
+        length: Array.from(value).length >= minimumLength,
+        upper: /[A-Z]/.test(value),
+        lower: /[a-z]/.test(value),
+        number: /\d/.test(value),
+        special: /[^A-Za-z0-9\s]/.test(value)
+      };
+      var score = 0;
+      Object.keys(checks).forEach(function (key) {
+        var item = rules.querySelector('[data-rule="' + key + '"]');
+        item.classList.toggle('met', checks[key]);
+        if (checks[key]) score += 1;
+      });
+      meter.style.width = (score * 20) + '%';
+      meter.style.background = score <= 2 ? '#DC2626' : score <= 4 ? '#D97706' : '#16A34A';
+      progress.setAttribute('aria-valuenow', String(score));
+      var label = value ? (score <= 2 ? 'Weak' : score <= 4 ? 'Fair' : 'Strong') : '';
+      strength.textContent = label;
+      strength.dataset.strength = label.toLowerCase();
+    });
+  }
+  wirePasswordFeedback('password', 'addPasswordRules', 'addPasswordMeter', 'addPasswordStrength', 8);
+  document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var input = document.getElementById(button.dataset.passwordToggle);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      var visible = input.type === 'text';
+      button.setAttribute('aria-pressed', String(visible));
+      button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    });
+  });
+
+  document.getElementById('phone').addEventListener('input', function (e) {
+    e.target.value = normalizeMobileInput(e.target.value);
+  });
+  document.getElementById('phone').addEventListener('keydown', function (e) {
+    var controlKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Home', 'End'];
+    if (controlKeys.indexOf(e.key) !== -1 || e.ctrlKey || e.metaKey) return;
+    if (!/^\d$/.test(e.key) || getMobileDigits().length >= 10) e.preventDefault();
+  });
+  document.getElementById('phone').addEventListener('blur', function (e) {
+    e.target.value = normalizeMobileInput(e.target.value);
+  });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('saveAddUser');
+    var phoneDigits = getMobileDigits();
+    var payload = {
+      first_name: toTitleCase(document.getElementById('firstName').value.trim()),
+      middle_name: toTitleCase(document.getElementById('middleName').value.trim()),
+      last_name: toTitleCase(document.getElementById('lastName').value.trim()),
+      extension_name: toTitleCase(document.getElementById('suffix').value.trim()),
+      email: document.getElementById('email').value.trim(),
+      phone: phoneDigits ? '+63 ' + phoneDigits : '',
+      birthday: document.getElementById('birthday').value,
+      sex: document.getElementById('sex').value,
+      civil_status: document.getElementById('civilStatus').value,
+      address: window.GcordAdminLocation.getValues(),
+      role: document.getElementById('role').value,
+      status: document.getElementById('status').value,
+      password: document.getElementById('password').value
+    };
+
+    ['first_name', 'middle_name', 'last_name', 'extension_name'].forEach(function (field) {
+      if (/^n\/a$/i.test(payload[field].trim())) payload[field] = '';
+    });
+    if (/^n\/a$/i.test(String(payload.address.street || '').trim())) payload.address.street = '';
+    var passwordStrong = payload.password.length >= 8 && /[A-Z]/.test(payload.password) && /[a-z]/.test(payload.password) && /\d/.test(payload.password) && /[^A-Za-z0-9\s]/.test(payload.password);
+    if (!passwordStrong) {
+      showToast('Password needs 8+ characters, uppercase, lowercase, a number, and a special character.', true);
+      return;
+    }
+    if (!payload.first_name || !payload.last_name || !payload.email || !payload.birthday ||
+        !payload.sex || !payload.civil_status || !payload.address.region || !payload.address.city ||
+        !payload.address.barangay) {
+      showToast('Please complete all required fields.', true);
+      return;
+    }
+    if (payload.address.region.code !== '1300000000' && !payload.address.province) {
+      showToast('Select a province for the selected region.', true);
+      return;
+    }
+    if (payload.birthday > new Date().toISOString().slice(0, 10)) {
+      showToast('Date of birth cannot be in the future.', true);
+      return;
+    }
+    if (phoneDigits.length !== 10) {
+      showToast('Enter a valid Philippine mobile number: +63 followed by 10 digits.', true);
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    try {
+      await GcordAPI.createUser(payload);
+      closeModal();
+      showToast('Account created successfully.');
+      await loadUsers();
+    } catch (err) {
+      showToast(err.message || 'Failed to create account.', true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  });
+
+  table.addEventListener('click', async function (e) {
+    var btn = e.target.closest('[data-action]');
+    var row = e.target.closest('[data-id]');
+    if (!row) return;
+    var id = Number(row.getAttribute('data-id'));
+    var user = users.find(function (u) { return u.id === id; });
+    if (!user) return;
+
+    // Row click opens account verification popup (ignore action buttons)
+    if (!btn) {
+      openUserDetail(user);
+      return;
+    }
+
+    e.stopPropagation();
+
+    if (btn.dataset.action === 'review') {
+      openUserDetail(user);
+      return;
+    }
+
+    if (btn.dataset.action === 'delete') {
+      showToast('Accounts cannot be deleted. Deactivate instead.', true);
+      return;
+    }
+
+    if (btn.dataset.action === 'deactivate') {
+      var session = GcordAPI.getSession();
+      if (session && Number(session.id) === id) {
+        showToast('You cannot deactivate your own account.', true);
+        return;
+      }
+      var roleName = roleLabel(user.role);
+      if (!confirm('Deactivate ' + roleName + ' account for ' + (user.full_name || user.email) + '?\nThey will no longer be able to log in.')) return;
+      try {
+        await GcordAPI.setUserActiveStatus(id, 'inactive');
+        showToast(roleName + ' account deactivated.');
+        await loadUsers();
+      } catch (err) {
+        showToast(err.message || 'Deactivate failed.', true);
+      }
+    }
+
+    if (btn.dataset.action === 'activate') {
+      try {
+        await GcordAPI.setUserActiveStatus(id, 'active');
+        showToast(roleLabel(user.role) + ' account activated.');
+        await loadUsers();
+      } catch (err) {
+        showToast(err.message || 'Activate failed.', true);
+      }
+    }
+  });
+
+  search.addEventListener('input', render);
+  roleFilter.addEventListener('change', render);
+
+  document.getElementById('closeUserDetail').addEventListener('click', closeUserDetail);
+  detailModal.addEventListener('click', function (e) {
+    if (e.target === detailModal) closeUserDetail();
+  });
+
+  document.getElementById('verifyUserBtn').addEventListener('click', async function () {
+    if (!selectedUserId) return;
+    try {
+      await GcordAPI.setUserVerification(selectedUserId, 'verified');
+      showToast('Account approved. Active users can now sign in.');
+      closeUserDetail();
+      await loadUsers();
+    } catch (err) {
+      showToast(err.message || 'Approval failed.', true);
+    }
+  });
+
+  var rejectionForm = document.getElementById('registrationRejectionForm');
+  var rejectionField = document.getElementById('registrationRejectionReason');
+  var rejectionTrigger = document.getElementById('rejectUserBtn');
+  var detailActions = document.getElementById('accountDetailActions');
+
+  function setRejectionFormOpen(open) {
+    rejectionForm.hidden = !open;
+    detailActions.hidden = open;
+    rejectionTrigger.setAttribute('aria-expanded', String(open));
+    rejectionForm.reset();
+    rejectionField.setCustomValidity('');
+    if (open) rejectionField.focus();
+  }
+
+  rejectionTrigger.addEventListener('click', function () { setRejectionFormOpen(true); });
+  document.getElementById('cancelUserRejection').addEventListener('click', function () {
+    setRejectionFormOpen(false);
+    rejectionTrigger.focus();
+  });
+  rejectionField.addEventListener('input', function () { rejectionField.setCustomValidity(''); });
+
+  rejectionForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (!selectedUserId) return;
+    var reason = rejectionField.value.trim();
+    if (!reason) {
+      rejectionField.setCustomValidity('A rejection reason is required.');
+      rejectionField.reportValidity();
+      return;
+    }
+    var submit = rejectionForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      await GcordAPI.setUserVerification(selectedUserId, 'rejected', reason);
+      showToast('Account rejected.');
+      closeUserDetail();
+      await loadUsers();
+    } catch (err) {
+      showToast(err.message || 'Reject failed.', true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  loadUsers();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+/* Shared viewport and narrow-screen safeguards for every application page. */
+.staff-ui :is(.dashboard-grid, .overview, .staff-banner, .transaction-view, .transaction-shell, .transaction-stats, .transaction-row > *) {
+  min-width: 0;
+}
+
+.staff-ui .transaction-stat :is(span, strong),
+.staff-ui .transaction-user-filter,
+.staff-ui .transaction-row > * {
+  overflow-wrap: anywhere;
+}
+
+.staff-ui .transaction-category-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 840px) {
+  .staff-ui .main { padding: 16px; }
+  .staff-ui .account-header .welcome { min-width: 0; overflow-wrap: anywhere; }
+  .staff-ui .account-dropdowns { flex-shrink: 0; gap: 8px; }
+  .staff-ui .account-toggle { width: 44px; height: 44px; flex-shrink: 0; }
+  .staff-ui .account-panel {
+    box-sizing: border-box;
+    width: min(380px, calc(100vw - 64px));
+    max-height: min(65vh, calc(100dvh - 120px));
+  }
+  .staff-ui .transaction-user-filter select { width: 100%; min-width: 0; font-size: 16px; }
+  .staff-ui .transaction-view .transaction-row:not(.head) {
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    padding: 16px;
+  }
+  .staff-ui .transaction-view .transaction-row > * {
+    justify-self: stretch;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .staff-ui .transaction-view .transaction-row > *::before {
+    display: block;
+    margin-bottom: 4px;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .staff-ui .transaction-row .ref-code::before { content: 'Ref #'; }
+  .staff-ui .transaction-row .claimant-cell::before { content: 'Claimant'; }
+  .staff-ui .transaction-row .date-cell::before { content: 'Date'; }
+  .staff-ui .transaction-row .time-cell::before { content: 'Time'; }
+  .staff-ui .transaction-row .amount::before { content: 'Amount'; }
+  .staff-ui .transaction-row .status-cell::before { content: 'Status'; }
+  .staff-ui .transaction-row .action-cell::before { content: 'View details'; }
+  .staff-ui .transaction-row .actions-cell::before { content: 'Actions'; }
+  .staff-ui .transaction-view .actions-cell { display: block; }
+  .staff-ui .transaction-view .transaction-ops { gap: 8px; }
+  .staff-ui .transaction-view .transaction-op { width: 44px; height: 44px; }
+  .staff-ui .transaction-view .view-details { min-height: 44px; }
+  .staff-ui .transaction-view .status-pill { min-width: 0; max-width: 100%; white-space: normal; }
+  .staff-ui .transaction-view .transaction-empty { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .staff-ui .main { padding: 12px; }
+  .staff-ui .account-header .welcome { font-size: 12px; text-align: left; }
+  .staff-ui .account-dropdowns { gap: 6px; }
+  .staff-ui .account-panel { width: min(380px, calc(100vw - 48px)); }
+  .staff-ui .transaction-view .transaction-stat strong { font-size: clamp(20px, 5vw, 26px); }
+  .staff-ui .transaction-view .transaction-stat { padding: 12px; }
+  .staff-ui .transaction-view .transaction-row:not(.head) { padding: 12px; gap: 12px; }
+  .staff-ui .staff-banner { flex-direction: column; align-items: stretch; }
+  .staff-ui .staff-scan-link { min-height: 44px; text-align: center; }
+  .staff-ui .staff-legend { flex-wrap: wrap; gap: 8px 14px; }
+  .staff-ui .staff-bar-pair i { width: min(13px, 30%); }
+}
+
+@media (max-width: 360px) {
+  .staff-ui .transaction-stats { grid-template-columns: minmax(0, 1fr); }
+  .staff-ui .transaction-view .transaction-row:not(.head) { grid-template-columns: minmax(0, 1fr); }
+  .staff-ui .transaction-view .transaction-row > *::before { margin-bottom: 2px; }
+}
+
+html {
+  min-width: 0;
+  width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+:where(.app > *, .content-grid > *, .dashboard-grid > *, .panels > *, .stats > *, .form-grid > *, .summary-grid > *, .transaction-stats > *) {
+  min-width: 0;
+}
+
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+/* Native dialogs should remain centered and reachable on short screens. */
+dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 840px) {
+  .app {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .main,
+  main,
+  .page,
+  .content,
+  .content-grid,
+  .dashboard-grid,
+  .panels,
+  .report-shell,
+  .transaction-shell,
+  .scan-shell,
+  .duplicate-shell,
+  .notification-shell {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .sidebar {
+    position: relative !important;
+    top: auto !important;
+    width: auto;
+    max-width: calc(100% - 24px);
+    height: auto !important;
+    max-height: none;
+    margin: 12px !important;
+  }
+
+  .menu {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  }
+
+  .table-wrap,
+  .table-scroll,
+  .transaction-table,
+  .report-table-scroll,
+  .earnings-table-wrap,
+  .log-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 560px) {
+  .main,
+  main {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .page,
+  .panel,
+  .card,
+  .scan-card,
+  .list-card,
+  .profile-body,
+  .notification-shell,
+  .transaction-shell,
+  .duplicate-shell,
+  .report-shell {
+    max-width: 100%;
+  }
+
+  .form-grid.two,
+  .detail-grid,
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .page-header,
+  .staff-page-topbar,
+  .staff-page-banner,
+  .transaction-header,
+  .modal-actions,
+  .txn-dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .txn-dialog,
+  .modal,
+  .staff-report-dialog,
+  .receipt-duplicate-dialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 18px;
+  }
+
+  table {
+    min-width: 620px;
+  }
+}
+
+@media (max-width: 360px) {
+  .menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main,
+  main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+/* Keep validation, filters and dialogs usable on compact phone viewports. */
+.entry-validation-message { white-space: normal; overflow-wrap: anywhere; }
+.transaction-toolbar > label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.transaction-toolbar :is(input,button) { min-height: 44px; max-width: 100%; }
+@media (max-width: 600px) {
+  form, form label, form .field { min-width: 0; }
+  form :is(input,select,textarea) { max-width: 100%; box-sizing: border-box; }
+  dialog { max-width: calc(100vw - 24px); box-sizing: border-box; max-height: 90dvh; overflow-y: auto; }
+  .transaction-toolbar > label { flex: 1 1 140px; }
+}
+[hidden] { display: none !important; }
+.record-pagination { display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:16px; }
+.record-pagination button,.operational-panel button { min-height:44px;padding:10px 16px;border:1px solid #dbe3ef;border-radius:10px;background:white;color:#0a2540;cursor:pointer;font:inherit; }
+.record-pagination button:disabled { opacity:.45;cursor:default; }
+.operational-panel { padding:24px;margin:24px 0;border-radius:18px;background:rgba(255,255,255,.9);border:1px solid #e2e8f0;min-width:0; }
+.operational-panel form { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.operational-panel label { display:flex;flex-direction:column;gap:8px;min-width:0; }
+.operational-panel input,.operational-panel select { min-height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;max-width:100%;font:inherit; }
+.operational-panel .policy-checkbox { flex-direction:row;align-items:center;grid-column:1/-1; }
+.operational-panel .policy-checkbox input { min-height:22px;width:22px; }
+.operational-panel table { width:100%;border-collapse:collapse;min-width:640px; }
+.operational-panel :is(th,td) { text-align:left;padding:12px;border-bottom:1px solid #e2e8f0; }
+.operational-panel .table-wrap { overflow-x:auto;max-width:100%; }
+.secure-password-control { position:relative;width:100%; }
+.secure-password-control input { width:100%;padding-right:52px !important;box-sizing:border-box; }
+.secure-password-toggle { position:absolute;right:2px;top:2px;min-width:44px;min-height:40px;display:grid;place-items:center;border:0;background:transparent;color:#475569;cursor:pointer; }
+#passwordForm .field { grid-column:1/-1; }
+@media(max-width:600px) { .operational-panel { padding:16px; } .operational-panel form { grid-template-columns:minmax(0,1fr); } .record-pagination { justify-content:center; } }
+@media(max-width:840px) { .staff-ui .transaction-row .claimed-cell::before { content:'Date Claimed'; } }
+
+/* Match the Analytics & Reports gradient across page banners. */
+@media screen {
+  body .page .page-banner,
+  body.staff-ui :is(.staff-page-banner, .staff-banner, .transaction-header) {
+    background: linear-gradient(115deg, rgba(40, 91, 233, .93), rgba(25, 60, 178, .9));
+  }
+}
+
+@media screen {
+  body.staff-ui .main > :is(.staff-topbar, .staff-page-topbar) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 68px;
+    margin: 0 auto 16px;
+    padding: 10px 20px;
+    border-radius: 18px;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+
+  body.staff-ui .main :is(.staff-page-banner, .staff-banner, .transaction-header) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 112px;
+    align-content: center;
+    padding: 16px 22px;
+    border-radius: 18px;
+  }
+
+  body.staff-ui .main :is(.staff-page-banner, .staff-banner, .transaction-header) h1 {
+    font-size: clamp(23px, 2.4vw, 32px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 840px) {
+  body.staff-ui .main > :is(.staff-topbar, .staff-page-topbar) {
+    min-height: 62px;
+    padding: 8px 12px 8px 58px;
+    border-radius: 16px;
+  }
+
+  body.staff-ui .main :is(.staff-page-banner, .staff-banner, .transaction-header) {
+    min-height: 96px;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  body.staff-ui .transaction-header .page-title { color: #fff; }
+  body.staff-ui .transaction-header p:last-child { color: #e0eaff; }
+}

@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gcord Admin System Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #0052CC;
+    --ink: #0A2540;
+    --muted: #5C7088;
+  }
+  body {
+    min-height: 100vh;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: #F5F7FA;
+  }
+  .app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .sidebar {
+    margin: 16px 0 16px 16px;
+    height: calc(100vh - 32px);
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 16px;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 22px;
+    background: linear-gradient(155deg, rgba(0,82,204,0.88), rgba(0,54,140,0.78));
+    box-shadow: 0 24px 54px -28px rgba(0,52,140,0.62);
+    backdrop-filter: blur(18px);
+  }
+  .side-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.24);
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.18);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+  }
+  .brand-text strong { display: block; font-size: 14px; font-weight: 700; }
+  .brand-text span { display: block; font-size: 13px; line-height: 1.3; }
+  .menu-title { font-size: 14px; opacity: 0.78; padding: 0 8px; }
+  .menu { display: flex; flex-direction: column; gap: 8px; }
+  .menu a {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    color: white;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .menu a:hover { background: rgba(255,255,255,0.12); }
+  .menu a.active {
+    background: rgba(255,255,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+  }
+  .menu svg { flex: 0 0 auto; }
+  .main { min-width: 0; padding: 22px clamp(20px, 3vw, 42px) 34px; overflow: visible; }
+  .page { max-width: 960px; margin: 0 auto; }
+  .page-banner {
+    padding: 12px 0 20px;
+    border-bottom: 1px solid #DCE2EA;
+    margin-bottom: 20px;
+  }
+  .page-banner h1 { font-size: 26px; font-weight: 700; }
+  .hero {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 0 0 24px;
+  }
+  .hero-avatar {
+    width: 64px;
+    height: 64px;
+    grid-row: 1 / 3;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: linear-gradient(155deg, #2485FF 0%, #0052CC 100%);
+    box-shadow: 0 16px 36px -18px rgba(0,82,204,0.7);
+  }
+  .hero h2 { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+  .hero .role-pill { grid-column: 3; grid-row: 1 / 3; }
+  .role-pill {
+    display: inline-flex;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #E8F1FF;
+    color: #1D5BD6;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .hero-email { grid-column: 2; color: #64748B; font-size: 13px; overflow-wrap: anywhere; }
+  .panel {
+    background: transparent;
+    border-top: 1px solid #DCE2EA;
+    padding: 24px 0;
+    scroll-margin-top: 24px;
+  }
+  .panel h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .form-grid {
+    display: grid;
+    gap: 14px;
+  }
+  .form-grid.two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .field { display: grid; gap: 6px; min-width: 0; }
+  .field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .field input {
+    height: 44px;
+    border: 1px solid rgba(10,37,64,0.14);
+    border-radius: 6px;
+    width: 100%;
+    min-width: 0;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    outline: 0;
+  }
+  .field input:focus {
+    border-color: #1D5BD6;
+    box-shadow: 0 0 0 3px rgba(29,91,214,0.12);
+  }
+  .field .error {
+    display: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: #DC2626;
+  }
+  .field.invalid input { border-color: #DC2626; }
+  .field.invalid .error { display: block; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.primary { background: #1D5BD6; color: #fff; }
+  .btn.ghost { background: #F1F5F9; color: #475569; }
+  .btn.danger { background: #DC2626; color: #fff; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn:focus-visible { outline: 3px solid #91B9F5; outline-offset: 3px; }
+  .switch input:focus-visible + span { outline: 3px solid #91B9F5; outline-offset: 3px; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid rgba(10,37,64,0.08);
+  }
+  .toggle-row:first-of-type { border-top: 0; padding-top: 0; }
+  .toggle-row strong { display: block; font-size: 14px; }
+  .toggle-row small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex: 0 0 auto;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: #CBD5E1;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .switch span::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s ease;
+  }
+  .switch input:checked + span { background: #1D5BD6; }
+  .switch input:checked + span::before { transform: translateX(20px); }
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 200;
+    display: none;
+    min-width: 240px;
+    max-width: calc(100vw - 40px);
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #0A2540;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 18px 40px -20px rgba(10,37,64,0.55);
+  }
+  .toast.show { display: block; }
+  .toast.ok { background: #0F9B6A; }
+  .toast.err { background: #DC2626; }
+  @media (max-width: 840px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      margin: 12px;
+      border-radius: 18px;
+    }
+    .main { padding: 12px; }
+  }
+  @media (max-width: 560px) {
+    .form-grid.two { grid-template-columns: 1fr; }
+  }
+  /* Profile workspace */
+  body { background: radial-gradient(circle at 8% 6%, #dae7ff, transparent 35%), linear-gradient(135deg, #f7fbff, #eef3fc); }
+  .admin-profile { max-width: 1200px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .admin-profile .page-banner { grid-column: 1 / -1; margin: 0; padding: 28px; border-radius: 24px; color: #fff; background: linear-gradient(115deg, #285be9, #193cb2); box-shadow: 0 18px 40px -20px #204dc080; }
+  .workspace-kicker { margin-bottom: 8px; font-size: 10px; font-weight: 800; letter-spacing: .13em; color: #e0eaff; }
+  .admin-profile .page-banner h1 { font-size: clamp(23px, 2.4vw, 32px); font-weight: 800; line-height: 1.2; letter-spacing: -.035em; }
+  .admin-profile .page-banner p:last-child { margin-top: 10px; font-size: 13px; line-height: 1.6; color: #e0eaff; }
+  .admin-profile .hero, .admin-profile .panel { min-width: 0; margin: 0; padding: 26px; border: 1px solid #fff; border-radius: 24px; background: linear-gradient(135deg, #ffffffeb, #edf3ffb8); box-shadow: 0 12px 34px #284a9510; }
+  .admin-profile .hero { grid-column: 1; width: 100%; height: auto; min-height: 10.5rem; display: flex; flex-direction: column; justify-content: center; gap: 14px; text-align: center; }
+  .admin-profile .hero-avatar { width: 100px; height: 100px; border-radius: 30px; margin-bottom: 8px; box-shadow: 0 12px 28px #2455df30; }
+  .admin-profile .hero-avatar svg { width: 58px; height: 58px; }
+  .admin-profile .hero h2 { font-size: 23px; color: #18315a; line-height: 1.35; }
+  .admin-profile .hero-email { color: #607393; line-height: 1.6; }
+  .admin-profile .role-pill { background: #e4ecff; color: #2454d6; }
+  .admin-profile #account { grid-column: 1; }
+  .admin-profile #password { grid-column: 2; }
+  .admin-profile .commission-rate-card {
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    text-align: center;
+    color: var(--workspace-ink);
+  }
+  .admin-profile .commission-rate-card h2 { font-size: 18px; }
+  .admin-profile .commission-rate-card strong {
+    font-size: clamp(21px, 2.8vw, 36px);
+    line-height: 1.15;
+    letter-spacing: -.035em;
+  }
+  .admin-profile .commission-rate-card p { color: #526384; font-size: 13px; }
+  .commission-rate-form fieldset {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    min-width: 0; padding: 0; border: 0; text-align: left;
+  }
+  .commission-rate-form legend { margin-bottom: 8px; font-size: 12px; color: #526384; }
+  .commission-rate-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; }
+  .commission-rate-form input {
+    width: 100%; min-width: 0; min-height: 40px; padding: 7px 9px; border: 1px solid #c4dbf8;
+    border-radius: 8px; color: var(--workspace-ink); background: #fff; font: inherit; font-size: 16px;
+  }
+  .commission-rate-form button { grid-column: 1 / -1; justify-self: start; }
+  .commission-rate-form fieldset:disabled button { opacity: .6; }
+  .admin-profile #commissionRateStatus { margin-top: 7px; text-align: left; }
+  .admin-profile #security, .admin-profile .panel:last-child { grid-column: 1 / -1; }
+  .admin-profile .panel h3 { font-size: 18px; color: #18315a; margin-bottom: 18px; }
+  .panel-intro { margin: -8px 0 18px; color: #617491; font-size: 13px; line-height: 1.6; }
+  .admin-profile #profileForm > .form-grid.two { display: contents; }
+  .admin-profile #profileForm { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .admin-profile #profileForm .field { padding: 15px; border: 1px solid #e1e9fa; border-radius: 14px; background: #ffffffb5; }
+  .admin-profile .field label { color: #617491; font-size: 11px; }
+  .admin-profile .field input { border-radius: 10px; }
+  .admin-profile #profileForm .actions { grid-column: 1 / -1; }
+  .admin-profile .btn { border-radius: 12px; font-size: 13px; }
+  .admin-profile .toggle-row { padding: 16px 0; }
+  @media (max-width: 760px) {
+    .admin-profile { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .admin-profile .hero { grid-column: 1; grid-row: auto; width: 100%; height: auto; min-height: 10.5rem; }
+    .admin-profile #account, .admin-profile #password { grid-column: 1; grid-row: auto; }
+    .admin-profile .hero, .admin-profile .panel, .admin-profile .page-banner { padding: 20px; border-radius: 20px; }
+    .admin-profile .hero-avatar { width: 72px; height: 72px; border-radius: 22px; }
+  }
+  @media (max-width: 420px) {
+    .admin-profile .hero { width: 100%; min-height: 10.5rem; }
+    .admin-profile #profileForm { grid-template-columns: minmax(0, 1fr); }
+    .admin-profile .actions .btn { flex: 1; }
+  }
+</style>
+  <link rel="stylesheet" href="responsive.css" />
+<script src="form-validation.js" defer></script>
+<script src="record-pagination.js" defer></script>
+<script src="operational-settings.js" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="admin-workspace.css">
+</head>
+<body class="admin-workspace">
+<div class="app">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <div class="page admin-profile">
+      <header class="page-banner">
+        <p class="workspace-kicker">YOUR WORKSPACE</p>
+        <h1>System Settings</h1>
+      </header>
+
+      <div class="hero">
+        <div class="hero-avatar" aria-hidden="true">
+          <svg width="42" height="42" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/>
+          </svg>
+        </div>
+        <h2 id="heroName">Admin</h2>
+        <div class="role-pill" id="heroRole">Admin</div>
+        <div class="hero-email" id="heroEmail"></div>
+      </div>
+
+      <section class="panel commission-rate-card" aria-labelledby="commissionRateHeading">
+        <h2 id="commissionRateHeading">Commission per Transaction</h2>
+        <p id="commissionRatePreview">Loading commission rate…</p>
+        <form id="commissionRateForm" class="commission-rate-form">
+          <fieldset disabled>
+            <legend>Commission amounts in pesos</legend>
+            <label for="commissionPayout">Payout
+              <input type="number" id="commissionPayout" name="payout" min="0" max="9999999999.99" step="0.01" required>
+            </label>
+            <label for="commissionBasis">Per cash-out amount
+              <input type="number" id="commissionBasis" name="basis" min="0.01" max="9999999999.99" step="0.01" required>
+            </label>
+            <button class="btn btn-primary" type="submit">Save commission</button>
+          </fieldset>
+          <p id="commissionRateStatus" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel" id="account">
+        <h3>Personal details</h3>
+        <form id="profileForm" class="form-grid" novalidate>
+          <div class="form-grid two">
+            <div class="field">
+              <label for="firstName">First Name</label>
+              <input id="firstName" name="firstName" type="text" required />
+              <div class="error">First name is required.</div>
+            </div>
+            <div class="field">
+              <label for="lastName">Last Name</label>
+              <input id="lastName" name="lastName" type="text" required />
+              <div class="error">Last name is required.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input id="email" name="email" type="email" required />
+            <div class="error">Enter a valid email address.</div>
+          </div>
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" minlength="11" maxlength="11" pattern="[0-9]{11}" required />
+            <div class="error">Phone number must be exactly 11 digits.</div>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" type="button" id="resetProfileBtn">Reset</button>
+            <button class="btn primary" type="submit">Save Changes</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="password">
+        <h3>Account &amp; security</h3>
+        <p class="panel-intro">Keep your account secure by updating your password.</p>
+        <form id="passwordForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="currentPassword">Current Password</label>
+            <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required />
+            <div class="error">Current password is required.</div>
+          </div>
+          <div class="field">
+            <label for="newPassword">New Password</label>
+            <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="8" />
+            <div class="error">Use at least 8 characters.</div>
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Confirm New Password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required />
+            <div class="error">Passwords do not match.</div>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" type="button" id="clearPasswordBtn">Clear</button>
+            <button class="btn primary" type="submit">Update Password</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="security">
+        <h3>Security</h3>
+        <div class="toggle-row">
+          <div>
+            <strong>Login Alerts</strong>
+            <small>Get notified when a new admin login is detected</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="loginAlerts" aria-label="Login alerts" checked />
+            <span></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <strong>Duplicate Alerts</strong>
+            <small>Alert when a duplicate transaction is blocked</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="duplicateAlerts" aria-label="Duplicate alerts" checked />
+            <span></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <strong>Require Password on Sensitive Actions</strong>
+            <small>Confirm identity before deleting admin accounts</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="requireReauth" aria-label="Require password on sensitive actions" />
+            <span></span>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" id="saveSecurityBtn">Save Security Settings</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Session</h3>
+        <div class="actions" style="justify-content:flex-start;margin-top:0;">
+          <button class="btn danger logout-link" type="button" data-logout-trigger data-target="login.html">Log Out</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="supabase.vendor.js"></script>
+<script src="supabase-loader.js"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-api.js"></script>
+<script src="admin-sidebar.js?v=20261012-system-logs-sidebar"></script>
+<script src="sidebar.js"></script>
+<script>
+(function () {
+  if (!GcordAPI.requireAuth({ adminOnly: true })) return;
+
+  async function initCommissionRate() {
+    var form = document.getElementById('commissionRateForm');
+    var controls = form.querySelector('fieldset');
+    var status = document.getElementById('commissionRateStatus');
+    var preview = document.getElementById('commissionRatePreview');
+
+    function showRate(rate) {
+      form.elements.payout.value = rate.earning_rate;
+      form.elements.basis.value = rate.transaction_basis;
+      preview.textContent = GcordAPI.formatAmount(rate.earning_rate) + ' per ' +
+        GcordAPI.formatAmount(rate.transaction_basis) + ' on eligible staff cash-outs';
+    }
+
+    try {
+      showRate(await GcordAPI.getCashOutCommissionRate());
+      controls.disabled = false;
+    } catch (error) {
+      preview.textContent = 'Commission rate could not be loaded.';
+      status.textContent = error.message;
+      return;
+    }
+
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (controls.disabled || !form.reportValidity()) return;
+      var rate = form.elements.payout.valueAsNumber;
+      var basis = form.elements.basis.valueAsNumber;
+      controls.disabled = true;
+      status.textContent = 'Saving…';
+      try {
+        var result = await GcordAPI.client().rpc('app_set_earning_rate', { p_rate: rate, p_basis: basis });
+        if (result.error) throw result.error;
+        var saved = Array.isArray(result.data) ? result.data[0] : result.data;
+        if (!saved) throw new Error('The server returned no saved rate.');
+        showRate(saved);
+        status.textContent = 'Saved for future cash-outs.';
+      } catch (error) {
+        status.textContent = 'Could not save commission. ' + error.message;
+      } finally {
+        controls.disabled = false;
+      }
+    });
+  }
+
+  initCommissionRate();
+
+
+  var defaults = {
+    profile: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: ''
+    },
+    security: {
+      loginAlerts: true,
+      duplicateAlerts: true,
+      requireReauth: false
+    }
+  };
+
+  function showToast(message, type) {
+    var toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast show ' + (type || 'ok');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(function () {
+      toast.className = 'toast';
+    }, 2600);
+  }
+
+  function setInvalid(field, invalid) {
+    field.classList.toggle('invalid', !!invalid);
+  }
+
+  function updateHero(profile) {
+    document.getElementById('heroName').textContent = (sessionUser && sessionUser.full_name) || (profile.firstName + ' ' + profile.lastName).trim();
+    document.getElementById('heroEmail').textContent = profile.email;
+    document.getElementById('heroRole').textContent = sessionUser && sessionUser.role === 'super_admin' ? 'Super Admin' : 'Admin';
+  }
+
+  function fillProfile(profile) {
+    document.getElementById('firstName').value = profile.firstName;
+    document.getElementById('lastName').value = profile.lastName;
+    document.getElementById('email').value = profile.email;
+    document.getElementById('phone').value = profile.phone;
+    updateHero(profile);
+  }
+
+  function fillSecurity(security) {
+    document.getElementById('loginAlerts').checked = !!security.loginAlerts;
+    document.getElementById('duplicateAlerts').checked = !!security.duplicateAlerts;
+    document.getElementById('requireReauth').checked = !!security.requireReauth;
+  }
+
+  var profile = Object.assign({}, defaults.profile);
+  var security = Object.assign({}, defaults.security);
+
+  // Prefill from live session when available
+  var sessionUser = GcordAPI.getSession();
+  if (sessionUser) {
+    profile = {
+      firstName: sessionUser.first_name || profile.firstName,
+      lastName: sessionUser.last_name || profile.lastName,
+      email: sessionUser.email || profile.email,
+      phone: sessionUser.phone || profile.phone
+    };
+  }
+
+  fillProfile(profile);
+  fillSecurity(security);
+
+  var profileControls = document.querySelectorAll('#profileForm input, #profileForm button');
+  var profileReady = false;
+  profileControls.forEach(function (control) { control.disabled = true; });
+  (async function () {
+    try {
+      sessionUser = await GcordAPI.getAccountSettings();
+      profileReady = true;
+      profile = {
+        firstName: sessionUser.first_name || '', lastName: sessionUser.last_name || '',
+        email: sessionUser.email || '', phone: sessionUser.phone || ''
+      };
+      fillProfile(profile);
+      var nameLabel = document.getElementById('adminProfileName');
+      var emailLabel = document.getElementById('adminProfileEmail');
+      if (nameLabel) nameLabel.textContent = sessionUser.full_name;
+      if (emailLabel) emailLabel.textContent = sessionUser.email;
+    } catch (err) {
+      showToast('Could not refresh account settings: ' + err.message, 'err');
+    } finally {
+      profileControls.forEach(function (control) { control.disabled = !profileReady; });
+    }
+  })();
+
+  var securityReady = false;
+  var securityButton = document.getElementById('saveSecurityBtn');
+  securityButton.disabled = true;
+  (async function () {
+    try {
+      var result = await GcordAPI.client().from('user_security_settings')
+        .select('login_alerts,duplicate_alerts,require_reauth').eq('user_id', sessionUser.id).maybeSingle();
+      if (result.error) throw result.error;
+      if (result.data) {
+        security = { loginAlerts: result.data.login_alerts, duplicateAlerts: result.data.duplicate_alerts, requireReauth: result.data.require_reauth };
+      }
+      fillSecurity(security);
+      securityReady = true;
+      securityButton.disabled = false;
+    } catch (err) {
+      showToast('Could not load security settings: ' + err.message, 'err');
+    }
+  })();
+
+  document.getElementById('phone').addEventListener('input', function () {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+  });
+
+  document.getElementById('profileForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!profileReady) return;
+    var firstName = document.getElementById('firstName');
+    var lastName = document.getElementById('lastName');
+    var email = document.getElementById('email');
+    var phone = document.getElementById('phone');
+    var phoneOk = /^[0-9]{11}$/.test(phone.value);
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+
+    setInvalid(firstName.closest('.field'), !firstName.value.trim());
+    setInvalid(lastName.closest('.field'), !lastName.value.trim());
+    setInvalid(email.closest('.field'), !emailOk);
+    setInvalid(phone.closest('.field'), !phoneOk);
+
+    if (!firstName.value.trim() || !lastName.value.trim() || !emailOk || !phoneOk) {
+      showToast('Please fix the highlighted fields.', 'err');
+      return;
+    }
+
+    var draft = {
+      firstName: firstName.value.trim(),
+      lastName: lastName.value.trim(),
+      email: email.value.trim(),
+      phone: phone.value.trim()
+    };
+    var form = e.currentTarget;
+    var submit = form.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.textContent = 'Saving...';
+    document.getElementById('resetProfileBtn').disabled = true;
+    try {
+      var saved = await GcordAPI.updateUser(sessionUser.id, {
+        first_name: draft.firstName, last_name: draft.lastName, email: draft.email, phone: draft.phone
+      });
+      sessionUser = GcordAPI.setSession(Object.assign({}, GcordAPI.getSession(), saved));
+      profile = { firstName: saved.first_name || '', lastName: saved.last_name || '', email: saved.email || '', phone: saved.phone || '' };
+      fillProfile(profile);
+      var nameLabel = document.getElementById('adminProfileName');
+      var emailLabel = document.getElementById('adminProfileEmail');
+      if (nameLabel) nameLabel.textContent = sessionUser.full_name;
+      if (emailLabel) emailLabel.textContent = sessionUser.email;
+      showToast('Account settings saved.');
+    } catch (err) {
+      showToast(err.message || 'Could not save account settings.', 'err');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Save Changes';
+      document.getElementById('resetProfileBtn').disabled = false;
+    }
+  });
+
+  document.getElementById('resetProfileBtn').addEventListener('click', function () {
+    fillProfile(profile);
+    document.querySelectorAll('#profileForm .field').forEach(function (field) {
+      field.classList.remove('invalid');
+    });
+  });
+
+  document.getElementById('passwordForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var current = document.getElementById('currentPassword');
+    var next = document.getElementById('newPassword');
+    var confirm = document.getElementById('confirmPassword');
+    var submitBtn = document.querySelector('#passwordForm button[type="submit"]');
+
+    var hasCurrent = current.value.length > 0;
+    var nextOk = next.value.length >= 8;
+    var confirmOk = next.value === confirm.value && confirm.value.length > 0;
+
+    setInvalid(current.closest('.field'), !hasCurrent);
+    current.closest('.field').querySelector('.error').textContent = 'Current password is required.';
+    setInvalid(next.closest('.field'), !nextOk);
+    setInvalid(confirm.closest('.field'), !confirmOk);
+
+    if (!hasCurrent || !nextOk || !confirmOk) {
+      showToast('Please fix the password fields.', 'err');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    try {
+      await GcordAPI.changePassword(current.value, next.value, confirm.value);
+      document.getElementById('passwordForm').reset();
+      document.querySelectorAll('#passwordForm .field').forEach(function (field) {
+        field.classList.remove('invalid');
+      });
+      showToast('Password updated successfully.');
+    } catch (err) {
+      var msg = (err && err.message) ? err.message : 'Could not update password.';
+      if (/current password/i.test(msg)) {
+        setInvalid(current.closest('.field'), true);
+        current.closest('.field').querySelector('.error').textContent = msg;
+      }
+      showToast(msg, 'err');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('clearPasswordBtn').addEventListener('click', function () {
+    document.getElementById('passwordForm').reset();
+    document.querySelectorAll('#passwordForm .field').forEach(function (field) {
+      field.classList.remove('invalid');
+    });
+  });
+
+  document.getElementById('saveSecurityBtn').addEventListener('click', async function () {
+    if (!securityReady || securityButton.disabled) return;
+    var draft = {
+      loginAlerts: document.getElementById('loginAlerts').checked,
+      duplicateAlerts: document.getElementById('duplicateAlerts').checked,
+      requireReauth: document.getElementById('requireReauth').checked
+    };
+    securityButton.disabled = true;
+    securityButton.textContent = 'Saving...';
+    try {
+      var result = await GcordAPI.client().from('user_security_settings').upsert({
+        user_id: sessionUser.id, login_alerts: draft.loginAlerts,
+        duplicate_alerts: draft.duplicateAlerts, require_reauth: draft.requireReauth
+      }).select('user_id').single();
+      if (result.error) throw result.error;
+      security = draft;
+      showToast('Security settings saved.');
+    } catch (err) {
+      showToast(err.message || 'Could not save security settings.', 'err');
+    } finally {
+      securityButton.disabled = false;
+      securityButton.textContent = 'Save Security Settings';
+    }
+  });
+
+  function focusHash() {
+    var hash = (location.hash || '').replace('#', '');
+    if (!hash) return;
+    var el = document.getElementById(hash);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.style.outline = '2px solid rgba(29,91,214,0.35)';
+    el.style.outlineOffset = '4px';
+    setTimeout(function () {
+      el.style.outline = '';
+      el.style.outlineOffset = '';
+    }, 1600);
+  }
+
+  focusHash();
+  window.addEventListener('hashchange', focusHash);
+})();
+</script>
+</body>
+</html>

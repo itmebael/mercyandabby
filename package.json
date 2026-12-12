@@ -1,0 +1,20 @@
+{
+  "name": "gcord-main",
+  "private": true,
+  "scripts": {
+    "dev": "node local-server.js",
+    "test:entry-validation": "node tests/entry-validation.test.js && node tests/scan-validation.test.js && node tests/edit-transaction.test.js",
+    "start": "node local-server.js",
+    "test": "node tests/masked-recipient-names.test.js && node tests/scan-flow.test.js && node tests/scan-fallback.test.js && node tests/scan-validation.test.js && node tests/scan-lifecycle.test.js && node tests/report-filters.test.js && node tests/system-update.test.js && node tests/session-persistence.test.js && node tests/duplicate-claim-details.test.js && node tests/duplicate-recording.test.js && node tests/entry-validation.test.js && node tests/edit-transaction.test.js && node tests/transaction-safeguards.test.js && node tests/auth-callback.test.js && node tests/database-safeguards.test.js",
+    "test:database": "node tests/database-safeguards.test.js",
+    "test:browser": "node tests/browser-workflows.test.js",
+    "build:sql": "node scripts/build-sql-bundle.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
+    "playwright": "^1.58.2"
+  }
+}

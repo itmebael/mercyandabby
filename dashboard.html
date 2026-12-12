@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gcord Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #0052CC;
+    --blue-soft: #3D8BFF;
+    --blue-panel: #EAF5FF;
+    --sidebar: #0052CC;
+    --ink: #0A2540;
+    --muted: #5C7088;
+    --line: #E3E8F0;
+    --card: #ffffff;
+    --success: #00B67A;
+    --danger: #D64545;
+    --warning: #B07B1A;
+    --cyan-soft: #E4F8EF;
+    --rose-soft: #FDEAEA;
+    --shadow: 0 1px 2px rgba(10,37,64,0.04), 0 12px 32px -8px rgba(10,37,64,0.10);
+    --radius: 10px;
+  }
+  body {
+    min-height: 100vh;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: #F7F9FC;
+  }
+  .app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .sidebar {
+    background: var(--sidebar);
+    color: white;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+  }
+  .side-top { display: flex; align-items: center; gap: 12px; padding: 4px 8px 12px; border-bottom: 2px solid rgba(255,255,255,0.35); }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(255,255,255,0.18);
+    display: grid; place-items: center;
+  }
+  .brand-text strong { display: block; font-size: 14px; font-weight: 700; }
+  .brand-text span { display: block; font-size: 13px; line-height: 1.3; }
+  .menu-title { font-size: 14px; opacity: 0.78; padding: 0 8px; }
+  .menu { display: flex; flex-direction: column; gap: 10px; }
+  .menu a {
+    min-height: 42px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 10px;
+    color: white; text-decoration: none;
+    border-radius: 8px;
+    font-size: 15px; line-height: 1.25;
+  }
+  .menu a.active {
+    background: #00368C;
+    box-shadow: 0 3px 7px rgba(30, 55, 120, 0.26);
+  }
+  .menu svg { flex: 0 0 auto; }
+  .main {
+    min-width: 0;
+    background:
+      radial-gradient(circle at top left, rgba(61,139,255,0.16), transparent 34%),
+      linear-gradient(180deg, #ffffff 0%, #F7F9FC 100%);
+    padding: 24px clamp(18px, 3vw, 42px) 34px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0 auto 24px;
+    max-width: 1440px;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid rgba(215,223,240,0.86);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 16px 40px -34px rgba(18,29,68,0.45);
+  }
+  .hamburger { border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+  .welcome { font-size: 15px; font-weight: 500; }
+  .top-icons { display: flex; align-items: center; gap: 14px; }
+  .bell { position: relative; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+  .badge {
+    position: absolute; top: -9px; right: -9px;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: red; color: white; font-size: 11px; font-weight: 800;
+  }
+  .avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center; color: white;
+    background: linear-gradient(155deg, #2485FF 0%, #0052CC 100%);
+  }
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .view {
+    display: none;
+  }
+  .view.active {
+    display: grid;
+  }
+  .transaction-view {
+    max-width: 1440px;
+    margin: 0 auto;
+    gap: 18px;
+  }
+  .transaction-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .page-title {
+    color: #000000;
+    font-size: clamp(19px, 2vw, 28px);
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+  .transaction-shell {
+    background: var(--blue-panel);
+    border: 1px solid rgba(125,145,239,0.3);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 18px 44px -34px rgba(18,29,68,0.55);
+  }
+  .transaction-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 14px;
+    border: 1px solid #d9e0f4;
+    border-radius: 14px;
+    background: #f8faff;
+  }
+  .transaction-toolbar .search-box { flex: 1 0 100%; flex-direction: row; margin: 0; }
+  .transaction-toolbar .search-box input { min-height: 0; }
+  .transaction-toolbar > .transaction-field {
+    display: grid;
+    flex: 1 1 145px;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .transaction-toolbar .transaction-field[hidden] { display: none; }
+  .transaction-toolbar .transaction-field :is(input, select),
+  .transaction-toolbar .transaction-reset,
+  .transaction-pager button {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #bbccee;
+    border-radius: 10px;
+    background: #fff;
+    color: #152b53;
+    font: inherit;
+    font-size: 14px;
+  }
+  .transaction-toolbar .transaction-field :is(input, select) { width: 100%; min-width: 0; }
+  .transaction-toolbar .transaction-reset, .transaction-pager button { cursor: pointer; font-weight: 700; }
+  .transaction-pager button:disabled { opacity: .45; cursor: default; }
+  .transaction-pager button:not(:disabled):hover, .transaction-reset:hover { background: #eef2ff; }
+  .transaction-toolbar :is(input, select, button):focus-visible, .transaction-pager button:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+  .transaction-pager { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 14px; }
+  #transactionPageLabel { text-align: center; color: #475569; font-size: 13px; font-weight: 700; }
+  .transaction-shell .transaction-empty { min-width: 0; grid-template-columns: 1fr; padding: 18px; }
+  .transaction-error { color: #b42318; }
+  @media (max-width: 520px) {
+    .transaction-toolbar { gap: 10px; padding: 10px; }
+    .transaction-toolbar .transaction-reset { width: 100%; }
+    .transaction-pager { justify-content: center; flex-wrap: wrap; }
+  }
+  .icon-button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #172241;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .transaction-icons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .transaction-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(125px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .transaction-stat {
+    min-height: 78px;
+    background: #ffffff;
+    border: 1px solid #DCE8F6;
+    border-radius: 10px;
+    box-shadow: 5px 6px 0 rgba(46,51,71,0.24);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 12px 10px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  button.transaction-stat:hover { transform: translateY(-2px); }
+  button.transaction-stat:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  button.transaction-stat.active { border-color: #2563eb; box-shadow: inset 0 0 0 2px #2563eb, 0 12px 30px -24px rgba(10,37,64,.7); }
+  .transaction-stat.deleted strong { color: #b42318; }
+  .transaction-stat span {
+    color: #151a24;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .transaction-stat strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 23px;
+    line-height: 1.05;
+    font-weight: 500;
+  }
+  .search-box {
+    height: 42px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1.5px solid #8a8790;
+    border-radius: 11px;
+    padding: 0 13px;
+    margin-bottom: 18px;
+  }
+  .search-box input {
+    border: 0;
+    outline: 0;
+    min-width: 0;
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    color: #151a24;
+    background: transparent;
+  }
+  .transaction-user-filter { display: grid; gap: 6px; margin-bottom: 14px; color: #334155; font-size: 12px; font-weight: 800; }
+  .transaction-user-filter[hidden] { display: none; }
+  .transaction-user-filter select { width: min(100%, 360px); min-height: 42px; padding: 0 12px; border: 1px solid #bbccee; border-radius: 11px; background-color: #fff; color: #152b53; color-scheme: light; font: inherit; font-size: 14px; }
+  .transaction-user-filter select option { background-color: #fff; color: #152b53; }
+  .table-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 4px;
+  }
+  .transaction-table {
+    overflow-x: auto;
+    border: 1.5px solid #9a9aa4;
+    border-radius: 7px;
+    background: #f8f8fb;
+  }
+  .transaction-row {
+    display: grid;
+    grid-template-columns: minmax(128px, 1.1fr) minmax(120px, 1fr) minmax(92px, .9fr) minmax(92px, .8fr) minmax(90px, .8fr) minmax(90px, .8fr) minmax(100px, .8fr) minmax(78px, .7fr) 144px;
+    align-items: center;
+    min-height: 70px;
+    padding: 10px 12px;
+    gap: 10px;
+    background: #fff;
+    border-top: 1.5px solid #ccd5ff;
+  }
+  .transaction-row.head {
+    min-height: 31px;
+    background: #f3f3f7;
+    border-top: 0;
+    padding-block: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #252734;
+    text-transform: uppercase;
+  }
+  .transaction-row:not(.head) { min-width: 1050px; }
+  .transaction-row.head { min-width: 1050px; }
+  .ref-code {
+    font-size: 13px;
+    line-height: 1.05;
+    color: #30364b;
+    overflow-wrap: anywhere;
+  }
+  .ref-code .transaction-reference { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .amount {
+    font-size: 14px;
+    color: #27304d;
+  }
+  .status-pill {
+    width: max-content;
+    min-width: 82px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .status-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status-pill.verified {
+    color: #1e9b72;
+    background: #E4F8EF;
+  }
+  .view-details {
+    border: 0;
+    background: transparent;
+    color: #1c347e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.05;
+    cursor: pointer;
+    text-align: left;
+  }
+  .view-details svg {
+    flex: 0 0 auto;
+  }
+  .view-details { justify-content: center; white-space: nowrap; }
+  .transaction-ops { display: flex; gap: 6px; justify-content: flex-start; }
+  .transaction-op { width: 34px; height: 34px; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; padding: 0; border: 1px solid #d5e0ef; border-radius: 10px; background: #fff; color: #1d4ed8; cursor: pointer; }
+  .staff-ui .transaction-view .transaction-op.delete {
+    width: auto;
+    padding: 0 10px;
+    gap: 6px;
+    color: #b42318;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .transaction-op svg { flex-shrink: 0; }
+  @media (max-width: 520px) {
+    .staff-ui .transaction-view .actions-cell:has(.transaction-ops) { grid-column: 1 / -1; }
+  }
+  .transaction-op:hover { background: #eff6ff; }
+  .transaction-row.deleted-row { background: #fff8f7; }
+  .transaction-category-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px; }
+  #transactionCountLabel { color:#64748b; font-size:12px; font-weight:700; }
+  .transaction-notice { margin:0 0 12px; padding:10px 13px; border-radius:10px; font-size:13px; font-weight:700; }
+  .transaction-notice[hidden] { display:none; }
+  .transaction-notice.success { background:#e9f9ef; color:#166534; }
+  .transaction-notice.error { background:#fff0f0; color:#b42318; }
+  .txn-dialog { position:fixed; inset:0; margin:auto; width:min(480px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); box-sizing:border-box; overflow:auto; border:0; border-radius:20px; padding:24px; color:#102a43; box-shadow:0 28px 80px rgba(15,23,42,.24); }
+  .txn-dialog::backdrop { background:rgba(10,25,48,.52); backdrop-filter:blur(3px); }
+  .txn-dialog h2 { margin:0 0 8px; font-size:20px; }
+  .txn-dialog p { color:#64748b; margin:0 0 16px; line-height:1.5; }
+  .txn-dialog label { display:grid; gap:7px; font-size:13px; font-weight:800; color:#334155; }
+  .txn-dialog input,.txn-dialog textarea,.txn-dialog select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:10px; padding:11px 12px; font:inherit; font-weight:500; color:#0f172a; background:#fff; }
+  .txn-edit-error { margin:14px 0 0; color:#b42318; font-size:13px; }
+  .txn-dialog textarea { min-height:105px; resize:vertical; }
+  .txn-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:9px; margin-top:20px; }
+  .txn-dialog-actions button { min-height:40px; padding:0 17px; border:0; border-radius:10px; font:inherit; font-weight:800; cursor:pointer; background:#eff4f9; color:#334155; }
+  .txn-dialog-actions .primary { background:#1d5bd7; color:#fff; }
+  .txn-dialog-actions .danger { background:#b42318; color:#fff; }
+  body.notifications-open .dashboard-grid {
+    grid-template-columns: minmax(420px, 1fr) minmax(300px, 340px);
+  }
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 24px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+    grid-column: 1 / -1;
+  }
+  .stat-card {
+    min-height: 104px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 16px 34px -28px rgba(18,29,68,0.5);
+    display: grid; place-items: center;
+    text-align: center;
+    padding: 18px 14px;
+  }
+  .stat-card span { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .stat-card strong { display: block; font-size: 30px; font-weight: 800; margin-top: 8px; color: var(--ink); }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 16px 34px -30px rgba(18,29,68,0.45);
+  }
+  .chart-panel { min-height: 390px; margin-bottom: 0; }
+  .panel-title { font-size: 15px; font-weight: 800; margin-bottom: 16px; }
+  .legend {
+    display: flex; justify-content: center; align-items: center; gap: 18px;
+    font-size: 12px; margin-bottom: 10px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .line { width: 25px; height: 2px; display: inline-block; }
+  .line.green { background: var(--success); }
+  .line.red { background: var(--danger); }
+  .chart {
+    height: 300px;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 6px;
+  }
+  .y-axis {
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 10px 0 22px;
+    font-size: 12px;
+  }
+  .plot { position: relative; min-width: 0; }
+  .plot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .x-axis {
+    position: absolute; left: 0; right: 0; bottom: -2px;
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    font-size: 11px; text-align: center; color: #1e2739;
+  }
+  .usage-panel { min-height: 390px; }
+  .usage-content { min-height: 315px; display: flex; align-items: center; justify-content: center; gap: 32px; }
+  .donut {
+    width: 170px; height: 170px; border-radius: 50%;
+    background: conic-gradient(#238ed2 0 80%, #b7d8f8 80% 100%);
+    position: relative;
+  }
+  .donut::after {
+    content: ''; position: absolute; inset: 28px; border-radius: 50%; background: white;
+  }
+  .usage-legend { display: grid; gap: 16px; font-size: 12px; min-width: 150px; }
+  .usage-row { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: #2588d9; }
+  .dot.soft { background: #b7d8f8; }
+  .notification-wrap { padding-top: 0; }
+  .notification-wrap,
+  .detail-column {
+    display: none;
+  }
+  body.notifications-open .notification-wrap,
+  body.notifications-open .detail-column {
+    display: block;
+  }
+  body.notifications-open .details-grid {
+    display: grid;
+  }
+  .section-label {
+    font-size: 15px; font-weight: 700; color: rgba(0,0,0,0.12);
+    margin: 0 0 8px 2px;
+  }
+  .notification-panel {
+    background: #EAF5FF;
+    border-radius: 10px;
+    padding: 10px 6px 8px;
+  }
+  .notif-head { position: relative; text-align: center; padding: 4px 34px 10px; }
+  .notif-head strong { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+  .notif-head p { font-size: 9px; margin-top: 10px; }
+  .close {
+    position: absolute; right: 8px; top: 0;
+    border: 0; background: transparent; color: #121212;
+    cursor: pointer;
+  }
+  .filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 27px;
+    background: white;
+    border: 1.4px solid #4a4f5c;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    padding: 3px 8px;
+  }
+  .clear-notifications {
+    border: 0;
+    background: transparent;
+    color: #0052CC;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .clear-notifications:hover { text-decoration: underline; }
+  .pill {
+    width: 48px; height: 19px; border-radius: 4px;
+    background: #0052CC; color: white; font-size: 12px;
+    display: grid; place-items: center;
+  }
+  .day { font-size: 12px; font-weight: 800; margin: 0 0 9px 2px; }
+  .notif-list { display: grid; gap: 16px; }
+  .notif-card {
+    display: grid; grid-template-columns: 34px 1fr;
+    gap: 8px;
+    min-height: 62px;
+    border: 1.4px solid #4f545e;
+    border-radius: 6px;
+    padding: 10px 8px 6px;
+    background: #f5f5f5;
+  }
+  .notif-card.warn { background: #FFF6E5; }
+  .notif-card.info { background: #EAF5FF; }
+  .notif-card .icon { align-self: start; }
+  .notif-card strong { display: block; font-size: 13px; margin-bottom: 3px; }
+  .notif-card p { font-size: 10px; text-align: center; }
+  .notif-card time { display: block; text-align: right; font-size: 10px; margin-top: 4px; }
+  .notif-card { cursor: pointer; }
+  .details-grid {
+    display: none;
+    grid-template-columns: repeat(2, minmax(260px, 1fr));
+    gap: 24px;
+    grid-column: 1 / -1;
+  }
+  .detail-column { padding-top: 0; }
+  .detail-card {
+    min-height: 316px;
+    border: 1.5px solid #222;
+    border-radius: 9px;
+    box-shadow: var(--shadow);
+    padding: 34px 14px 24px;
+    position: relative;
+  }
+  .detail-card.success { background: var(--cyan-soft); }
+  .transaction-detail-backdrop {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(10,25,48,0.5);
+    z-index: 1001;
+  }
+  .transaction-detail-backdrop.active { display: flex; }
+  .transaction-detail-modal {
+    width: min(520px, 100%);
+    background: rgba(255,255,255,0.98);
+    border-radius: 24px;
+    padding: 28px 24px;
+    border: 1px solid rgba(15,23,42,0.08);
+    box-shadow: 0 28px 80px rgba(15,23,42,0.18);
+  }
+  .transaction-detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .transaction-detail-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+    color: #0F172A;
+  }
+  .transaction-detail-summary {
+    margin: 8px 0 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .transaction-detail-close {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(15,23,42,0.1);
+    border-radius: 14px;
+    background: white;
+    color: #0F172A;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .transaction-detail-list {
+    display: grid;
+    gap: 16px;
+  }
+  .transaction-detail-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  #recordedByDetailRow[hidden] { display: none; }
+  .transaction-detail-row[hidden] { display: none; }
+  .transaction-detail-row strong {
+    font-size: 12px;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+  .transaction-detail-row span {
+    font-size: 15px;
+    color: #0F172A;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .transaction-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+  .transaction-detail-actions .ok-button {
+    min-height: 44px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 12px;
+    background: #0052CC;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .detail-title {
+    position: absolute; top: 6px; left: 0; right: 0;
+    text-align: center;
+    font-size: 16px;
+  }
+  .detail-close { position: absolute; top: 8px; right: 10px; }
+  .detail-list { display: grid; gap: 28px; margin-top: 34px; font-size: 15px; }
+  .detail-list div { display: grid; grid-template-columns: 90px 1fr; gap: 10px; }
+  .detail-list b { font-weight: 700; }
+  @media (max-width: 1280px) {
+    body.notifications-open .dashboard-grid {
+      grid-template-columns: minmax(300px, 1fr) minmax(280px, 1fr);
+    }
+    .notification-wrap, .detail-column { padding-top: 0; }
+  }
+  @media (max-width: 840px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .menu { display: grid; grid-template-columns: repeat(2, 1fr); }
+    .main { background: #f6f8ff; padding: 16px; }
+    .dashboard-grid,
+    body.notifications-open .dashboard-grid { grid-template-columns: 1fr; }
+    .transaction-shell { padding: 16px; }
+    .transaction-stats { grid-template-columns: repeat(2, minmax(135px, 1fr)); }
+    .transaction-row { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: 9px; }
+    .transaction-row:not(.head), .transaction-row.head { min-width: 0; }
+    .topbar { gap: 12px; }
+    .detail-card { min-height: auto; }
+  }
+  @media (max-width: 520px) {
+    .menu { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .transaction-stats { grid-template-columns: 1fr; }
+    .transaction-row {
+      grid-template-columns: 1fr 1fr;
+      min-height: auto;
+      min-width: 0;
+    }
+    .transaction-row.head { display: none; }
+    .transaction-row > *::before {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .transaction-row .ref-code::before { content: "Ref #"; }
+    .transaction-row .claimant-cell::before { content: "Claimant"; }
+    .transaction-row .date-cell::before { content: "Date"; }
+    .transaction-row .time-cell::before { content: "Time"; }
+    .transaction-row .amount::before { content: "Amount"; }
+    .transaction-row .status-cell::before { content: "Status"; }
+    .transaction-row .action-cell::before { content: "View Details"; }
+    .transaction-row .actions-cell::before { content: "Actions"; }
+    .view-details { justify-content: flex-start; }
+    .usage-content { flex-direction: column; height: auto; padding-top: 8px; }
+    .usage-panel { height: auto; }
+  }
+
+  /* ============ GLASS UI REFRESH ============ */
+  body {
+    background:
+      radial-gradient(circle at 8% 6%, rgba(61,139,255,0.24), transparent 30%),
+      radial-gradient(circle at 92% 18%, rgba(0,182,122,0.16), transparent 28%),
+      linear-gradient(135deg, #F7FBFF 0%, #EEF5FF 48%, #F9FBFE 100%);
+  }
+  .app { grid-template-columns: 280px minmax(0, 1fr); }
+  .sidebar {
+    margin: 16px 0 16px 16px;
+    height: calc(100vh - 32px);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 22px;
+    background: linear-gradient(155deg, rgba(0,82,204,0.88), rgba(0,54,140,0.78));
+    box-shadow: 0 24px 54px -28px rgba(0,52,140,0.62);
+    backdrop-filter: blur(18px);
+  }
+  .side-top {
+    border-bottom: 1px solid rgba(255,255,255,0.24);
+    padding: 8px 10px 16px;
+  }
+  .brand-mark, .menu a.active {
+    background: rgba(255,255,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+  }
+  .menu { gap: 8px; }
+  .menu a {
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 11px 12px;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+  .menu a:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.18);
+    transform: translateX(2px);
+  }
+  .main { padding: 22px clamp(20px, 3vw, 42px) 34px; }
+  .topbar,
+  .transaction-shell,
+  .stat-card,
+  .panel,
+  .transaction-stat,
+  .search-box,
+  .transaction-table,
+  .notification-panel,
+  .notif-card,
+  .detail-card {
+    background: rgba(255,255,255,0.72);
+    border: 1px solid rgba(255,255,255,0.72);
+    box-shadow: 0 18px 48px -34px rgba(10,37,64,0.5);
+    backdrop-filter: blur(18px);
+  }
+  .transaction-shell,
+  .notification-panel,
+  .detail-card { border-radius: 18px; }
+  .transaction-toolbar { margin-bottom: 18px; }
+  .transaction-stats, .stats { gap: 18px; margin-bottom: 20px; }
+  .transaction-stat, .stat-card {
+    border-radius: 16px;
+    box-shadow: 0 18px 42px -32px rgba(10,37,64,0.55);
+  }
+  .panel { border-radius: 18px; padding: 22px; }
+  .overview { gap: 22px; }
+  .dashboard-grid, .transaction-view { gap: 22px; }
+  .transaction-table { border-radius: 14px; overflow-x: auto; overflow-y: hidden; }
+  .transaction-row { border-top: 1px solid rgba(211,221,234,0.8); }
+  .transaction-row.head { background: rgba(234,245,255,0.7); }
+  .icon-button, .hamburger {
+    background: rgba(255,255,255,0.62);
+    border: 1px solid rgba(211,221,234,0.78);
+  }
+  @media (max-width: 840px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      margin: 12px;
+      border-radius: 18px;
+    }
+    .main { padding: 12px; }
+  }
+  @media (max-width: 840px) {
+    .transaction-table { overflow-x: hidden; }
+    .transaction-row { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .transaction-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width: 520px) {
+    .transaction-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .transaction-row.head { display:none; }
+  }
+</style>
+<link rel="stylesheet" href="staff-dashboard.css" />
+<link rel="stylesheet" href="staff-glass.css" />
+<link rel="stylesheet" href="staff-pages.css" />
+<link rel="stylesheet" href="dashboard-statistics.css" />
+  <link rel="stylesheet" href="responsive.css" />
+<script src="form-validation.js" defer></script>
+<script src="admin-topbar.js" defer></script>
+<script src="record-pagination.js" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap">
+<style>
+  .staff-ui.admin-transactions .transaction-view { position: relative; max-width: none; gap: clamp(13px, 1.4vw, 19px); }
+  .staff-ui.admin-transactions .transaction-header {
+    display: flex; align-items: flex-start; justify-content: space-between; min-height: 0; margin: 0; padding: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  .admin-transactions .transaction-header .staff-page-kicker { display: none; }
+  .staff-ui.admin-transactions .transaction-shell { padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+  .staff-ui.admin-transactions .transaction-toolbar {
+    align-items: center; gap: 9px; margin: 0 0 13px; padding: clamp(10px, 1.25vw, 15px); border: 1px solid #d5e5fa;
+    border-radius: 12px; background: #fff;
+  }
+  .staff-ui.admin-transactions .transaction-toolbar .search-box {
+    flex: 2 1 185px; min-height: 44px; margin: 0; padding: 6px 10px; border: 1px solid #c4cbea;
+    border-radius: 8px; background: #f9faff; box-shadow: none;
+  }
+  .admin-transactions .transaction-toolbar .transaction-field { flex: 1 1 120px; }
+  .staff-ui.admin-transactions .transaction-toolbar :is(select, input[type="date"], .transaction-reset, .manual-entry-link) { min-height: 44px; padding: 7px 10px; font-size: 13px; }
+  .admin-transactions .transaction-filter-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .admin-transactions .manual-entry-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 10px;
+    border-radius: 8px; background: #580bf4; color: #fff; text-decoration: none; font-weight: 700;
+  }
+  .admin-transactions .manual-entry-link:hover { background: #4612bd; }
+  .staff-ui.admin-transactions .transaction-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 11px; }
+  .staff-ui.admin-transactions .transaction-stat {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; min-width: 0;
+    padding: 4px 13px; border: 1px solid #d8dbf5; border-radius: 999px; background: #f3e9ff; color: #3e2164;
+    box-shadow: none;
+  }
+  .staff-ui.admin-transactions [data-transaction-category="all"] { order: -1; }
+  .staff-ui.admin-transactions .transaction-stat.active { background: #580bf4; border-color: #580bf4; color: #fff; }
+  .staff-ui.admin-transactions .transaction-stat :is(span, strong) { margin: 0; font-size: 11px; font-weight: 700; color: inherit; line-height: 1.3; }
+  .staff-ui.admin-transactions div.transaction-stat { margin-inline-start: auto; border-color: transparent; background: transparent; }
+  .admin-transactions .transaction-types {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 7px;
+    width: 100%; margin: 0 0 12px; padding: 5px;
+    border: 1px solid var(--workspace-border); border-radius: 12px; background: var(--workspace-panel);
+  }
+  @media (max-width: 480px) {
+    .admin-transactions .transaction-types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .admin-transactions .transaction-types button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 36px; min-width: 0; padding: 6px; border: 1px solid transparent; text-align: center;
+    border-radius: 8px; color: var(--type-ink); background: var(--type-fill);
+    font: 700 12px Poppins, system-ui, sans-serif;
+  }
+  .admin-transactions .gcash-logo { width: 25px; height: auto; border-radius: 4px; flex: none; }
+  .admin-transactions .transaction-platform {
+    display: flex; align-items: center; gap: 6px;
+    color: #302651; font-size: 11px; font-weight: 600;
+  }
+  .admin-transactions .transaction-types button:not(:disabled) { cursor: pointer; }
+  .admin-transactions .transaction-types button[aria-pressed="true"] { background: var(--workspace-accent); color: #fff; }
+  .admin-transactions .transaction-types button:disabled { opacity: .78; cursor: default; }
+  .admin-transactions .transaction-types button:focus-visible { outline: 2px solid #4325a0; outline-offset: 2px; }
+  .transaction-types [data-type="all"] { --type-fill: #eee8ff; --type-ink: #4720a3; }
+  .transaction-types .type-cash-in { --type-fill: #dcf6e5; --type-ink: #154e28; }
+  .transaction-types [data-type="cashout"] { --type-fill: #ffe1e7; --type-ink: #7b1d36; }
+  .transaction-types .type-load { --type-fill: #efe1ff; --type-ink: #4d187b; }
+  .transaction-types .type-payment { --type-fill: #fff1bf; --type-ink: #5a390d; }
+  .admin-transactions .transaction-records { min-width: 0; padding: clamp(9px, 1.25vw, 17px); border: 1px solid #d5e5fa; border-radius: 13px; background: #fff; }
+  .admin-transactions .transaction-type-pill {
+    display: inline-block; width: fit-content; padding: 3px 8px;
+    border-radius: 7px; background: #ffe1e7; color: #7b1d36;
+    font-size: 11px; font-weight: 700;
+  }
+  .staff-ui.admin-transactions .transaction-category-heading .transaction-stat {
+    min-height: 32px; border-radius: 8px; background: #fff; border-color: #c4cbea; color: #211344;
+  }
+  .staff-ui.admin-transactions .transaction-category-heading .transaction-stat.active {
+    background: #580bf4; color: #fff; border-color: #580bf4;
+  }
+  .staff-ui.admin-transactions .transaction-stats { margin: 6px 0 0; }
+  .staff-ui.admin-transactions .transaction-row.head .transaction-actions-heading { grid-column: span 2; }
+  .admin-transactions .recorded-by-cell { font-weight: 600; }
+  @media (max-width: 840px) {
+    .staff-ui.admin-transactions .transaction-row .recorded-by-cell::before { display: block; content: "Recorded By"; }
+  }
+  .admin-transactions .transaction-category-heading { margin-bottom: 10px; }
+  .admin-transactions .table-title { margin: 0; font-size: clamp(19px, 1.9vw, 26px); color: #211344; letter-spacing: -.035em; }
+  .staff-ui.admin-transactions .transaction-table { border: 1px solid #dde6f6; border-radius: 8px; background: #fff; }
+  .staff-ui.admin-transactions .transaction-row.head { color: #211344; background: #e9ecfa; text-transform: none; }
+  .staff-ui.admin-transactions .transaction-row { border-color: #e2eaf8; }
+  .staff-ui.admin-transactions .status-pill.verified { min-width: 0; background: #daf8e4; color: #15643b; }
+  .staff-ui.admin-transactions .view-details { padding: 5px 11px; border: 1px solid #b7a2fb; border-radius: 7px; color: #4a1acc; background: #fff; }
+  .staff-ui.admin-transactions .view-details svg { display: none; }
+  @media (min-width: 841px) {
+    .staff-ui.admin-transactions .transaction-table .transaction-row:not(.transaction-empty) {
+      grid-template-columns: minmax(96px, 1fr) minmax(70px, .85fr) minmax(70px, 1fr) minmax(72px, .85fr) minmax(65px, .8fr) minmax(76px, .9fr) 52px minmax(95px, 1.1fr);
+      min-width: 652px; min-height: clamp(46px, 5vw, 61px); gap: 8px; padding: 7px 10px; font-size: clamp(12px, 1.14vw, 15px);
+    }
+    .staff-ui.admin-transactions .transaction-table .transaction-row.head { min-height: 39px; }
+    .staff-ui.admin-transactions .transaction-row > :is(.claimant-cell, .date-cell, .time-cell, .claimed-cell, .transaction-details-heading) { display: none; }
+  }
+  @media (max-width: 840px) {
+    .staff-ui.admin-transactions .transaction-header { min-height: 48px; padding-left: 54px; }
+    .staff-ui.admin-transactions .transaction-stat { min-height: 42px; }
+    .staff-ui.admin-transactions .transaction-toolbar :is(select, input[type="date"], .transaction-reset, .manual-entry-link) { min-height: 44px; }
+  }
+</style>
+<link rel="stylesheet" href="admin-workspace.css">
+</head>
+<body class="staff-ui admin-workspace">
+<div class="app">
+  <div id="sidebar-root"></div>
+
+  <main class="main">
+    <header class="topbar staff-topbar">
+      <span class="welcome" id="topbarTitle">Welcome back!</span>
+      <div class="top-icons">
+        <a class="staff-profile-link" href="profile.html" aria-label="Your profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 21c0-8 14-8 14 0"/></svg></a>
+      </div>
+    </header>
+    <section class="dashboard-grid staff-overview view active" data-view="dashboard">
+      <header class="staff-banner page-banner">
+        <div><h1 id="staffGreeting">Welcome back!</h1></div>
+        <a class="staff-scan-link" href="scan.html">+ Scan a receipt</a>
+      </header>
+      <div class="overview content-grid">
+        <section class="stats" aria-label="Your transaction summary">
+          <article class="stat-card stat-total">
+            <div class="stat-head">
+              <div class="stat-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div>
+              <span class="stat-label">Total Transactions</span>
+            </div>
+            <strong class="stat-value" id="overviewTotal">0</strong>
+            <small class="stat-note">All your recorded transactions</small>
+            <div class="stat-bar staff-meter" aria-hidden="true"><i id="staffTotalBar"></i></div>
+          </article>
+          <article class="stat-card stat-rate">
+            <div class="stat-head"><div class="stat-icon" aria-hidden="true">%</div><span class="stat-label">Verification Rate</span></div>
+            <strong class="stat-value" id="overviewRate">0%</strong>
+            <small class="stat-note">Verified / all active transactions</small>
+          </article>
+          <article class="stat-card stat-cash">
+            <div class="stat-head"><div class="stat-icon cash" aria-hidden="true">&#8369;</div><span class="stat-label">Total Cash-Out</span></div>
+            <strong class="stat-value" id="overviewCashOut">&#8369;0.00</strong>
+            <small class="stat-note">From verified transactions</small>
+          </article>
+          <article class="stat-card stat-cash">
+            <div class="stat-head"><div class="stat-icon cash" aria-hidden="true">&#8369;</div><span class="stat-label">Average Cash-Out</span></div>
+            <strong class="stat-value" id="overviewAverage">&#8369;0.00</strong>
+            <small class="stat-note">Average per verified transaction</small>
+          </article>
+          <article class="stat-card stat-verified">
+            <div class="stat-head">
+              <div class="stat-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
+              <span class="stat-label">Successfully Verified</span>
+            </div>
+            <strong class="stat-value" id="overviewVerified">0</strong>
+            <div class="stat-bar staff-meter" aria-hidden="true"><i id="staffVerifiedBar"></i></div>
+          </article>
+        </section>
+        <section class="staff-daily-trend" id="staffDailyTrend" aria-labelledby="staffDailyTitle" hidden>
+          <header>
+            <h2 id="staffDailyTitle">Daily transactions</h2>
+            <span>Last 7 days</span>
+          </header>
+          <canvas id="staffDailyGraph" width="700" height="200" aria-hidden="true"></canvas>
+          <ol class="daily-counts" id="staffDailyCounts" aria-label="Daily transaction counts by receipt date"></ol>
+        </section>
+      </div>
+    </section>
+
+    <section class="transaction-view view" data-view="transactions">
+      <div class="transaction-header">
+        <div>
+          <p class="staff-page-kicker">YOUR WORKSPACE</p>
+          <h1 class="page-title">Transactions</h1>
+        </div>
+        <div class="transaction-account"></div>
+      </div>
+
+      <div class="transaction-shell">
+        <div class="transaction-stats">
+          <button type="button" class="transaction-stat deleted" data-transaction-category="deleted" aria-pressed="false"><span>ARCHIVED TRANSACTIONS</span><strong id="statDeleted">0</strong></button>
+          <button type="button" class="transaction-stat active" data-transaction-category="all" aria-pressed="true"><span>TOTAL TRANSACTIONS</span><strong id="statTotal">0</strong></button>
+          <div class="transaction-stat"><span>TOTAL CASH-OUT</span><strong id="statCashOut">₱0.00</strong></div>
+        </div>
+
+        <div class="transaction-toolbar" role="group" aria-label="Transaction filters">
+          <label class="search-box">
+            <svg width="19" height="19" fill="none" stroke="#111827" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="transactionSearch" type="search" placeholder="Search transactions" aria-label="Search transactions">
+          </label>
+          <label class="transaction-field transaction-user-filter" id="transactionUserFilterWrap" hidden>
+            <span class="transaction-filter-label">Filter by user</span>
+            <select id="transactionUserFilter" aria-label="Filter transactions by user">
+              <option value="all">All users</option>
+            </select>
+          </label>
+          <label class="transaction-field">
+            <span class="transaction-filter-label">Transaction date</span>
+            <input type="date" id="transactionDateFilter" min="2026-12-01" max="2026-12-31">
+          </label>
+          <button type="button" class="transaction-reset" id="transactionFilterReset">Reset filters</button>
+          <a class="manual-entry-link" href="scan.html#manual" hidden><span aria-hidden="true">+</span> Add Manually</a>
+        </div>
+
+        <div class="transaction-types" role="group" aria-label="Transaction type" hidden>
+          <button type="button" data-type="all" aria-pressed="true">All</button>
+          <button type="button" class="type-cash-in" disabled title="Cash-in records are unavailable" aria-label="Cash In, unavailable">Cash In</button>
+          <button type="button" data-type="cashout" aria-pressed="false">Cash Out</button>
+          <button type="button" class="type-load" disabled title="Mobile load records are unavailable" aria-label="Mobile Load, unavailable">Mobile Load</button>
+          <button type="button" class="type-payment" disabled title="Store payment records are unavailable" aria-label="Store Payment, unavailable">Store Payment</button>
+        </div>
+        <div class="transaction-notice" id="transactionNotice" role="status" aria-live="polite" hidden></div>
+        <div class="transaction-records">
+          <div class="transaction-category-heading"><div class="table-title" id="transactionTableTitle">All Transactions</div><span id="transactionCountLabel">0 transactions</span></div>
+          <div class="transaction-table" id="transactionTable">
+            <div class="transaction-row head">
+              <div>Reference No.</div>
+              <div class="claimant-cell">Claimant</div>
+              <div data-admin-record-column hidden>Type</div>
+              <div data-admin-record-column hidden>Platform</div>
+              <div class="date-cell">Date</div>
+              <div class="time-cell">Time</div>
+              <div>Amount</div>
+              <div class="status-cell">Status</div>
+              <div data-admin-record-column hidden>Recorded By</div>
+              <div class="claimed-cell">Date Claimed</div>
+              <div class="transaction-details-heading">View Details</div>
+              <div class="transaction-actions-heading">Actions</div>
+            </div>
+          </div>
+          <nav class="transaction-pager" id="transactionPager" aria-label="Transaction pages" hidden>
+            <button type="button" id="transactionPrevious" disabled>Previous</button>
+            <span id="transactionPageLabel" aria-live="polite"></span>
+            <button type="button" id="transactionNext" disabled>Next</button>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="supabase.vendor.js"></script>
+<script src="supabase-loader.js"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-api.js?v=claim-date-compat"></script>
+<script src="transactions.js"></script>
+<script src="entry-validation.js"></script>
+<script src="dashboard-trend.js"></script>
+<script src="staff-dashboard.js"></script>
+<script src="admin-sidebar.js?v=20261012-system-logs-sidebar"></script>
+<script src="sidebar.js"></script>
+<script>
+  // Active sidebar link is set by sidebar.js
+  const currentUser = GcordAPI.requireAuth();
+  if (!currentUser) throw new Error('Auth required');
+
+  const notificationBell = document.getElementById('notificationBell');
+  const notificationLink = document.getElementById('notificationLink');
+  const closeButtons = document.querySelectorAll('.close, .detail-close');
+  const topbarTitle = document.getElementById('topbarTitle');
+  const viewLinks = document.querySelectorAll('[data-view-link]');
+  const views = document.querySelectorAll('[data-view]');
+  const transactionSearch = document.getElementById('transactionSearch');
+  const transactionTable = document.getElementById('transactionTable');
+  const transactionTableHead = transactionTable.querySelector('.head');
+  const transactionUserFilter = document.getElementById('transactionUserFilter');
+  const transactionUserFilterWrap = document.getElementById('transactionUserFilterWrap');
+  const isAdminUser = GcordAPI.isAdmin(currentUser);
+  const transactionUsersById = Object.create(null);
+  let transactionStaffLabels = Object.create(null);
+  const transactionUsernamesById = Object.create(null);
+  let allTransactionRows = [];
+  let transactionCategory = 'all';
+  let selectedTransactionRow = null;
+  const staffFirst = (currentUser && (currentUser.first_name || currentUser.full_name || currentUser.username)) || 'Staff';
+  document.getElementById('staffGreeting').textContent = 'Welcome back, ' + String(staffFirst).split(' ')[0] + '!';
+  const transactionTitles = {
+    dashboard: 'Welcome back, ' + String(staffFirst).split(' ')[0] + '!',
+    transactions: 'Transactions'
+  };
+  const pageTitleEl = document.querySelector('[data-view="transactions"] .page-title');
+  if (pageTitleEl) pageTitleEl.textContent = transactionTitles.transactions;
+  if (isAdminUser) {
+    transactionUserFilterWrap.hidden = false;
+    document.querySelector('.transaction-account').id = 'admin-topbar-root';
+    transactionSearch.placeholder = 'Search by user or transaction';
+    transactionSearch.setAttribute('aria-label', transactionSearch.placeholder);
+    document.querySelector('.transaction-stats').before(document.querySelector('.transaction-toolbar'));
+    document.querySelector('.manual-entry-link').hidden = false;
+    const totalCard = document.querySelector('.transaction-stats [data-transaction-category="all"]');
+    totalCard.hidden = true;
+    totalCard.removeAttribute('data-transaction-category');
+    const typeControls = document.querySelector('.transaction-types');
+    document.querySelector('.transaction-stats').before(typeControls);
+    typeControls.querySelectorAll('[data-type]').forEach(button => {
+      button.dataset.transactionCategory = button.dataset.type;
+    });
+    typeControls.hidden = false;
+    const archiveButton = document.querySelector('[data-transaction-category="deleted"]');
+    archiveButton.querySelector('span').textContent = 'Archived Transactions';
+    document.querySelector('.transaction-category-heading').appendChild(archiveButton);
+    document.querySelector('.transaction-records').after(document.querySelector('.transaction-stats'));
+    transactionTableHead.querySelectorAll('[data-admin-record-column]').forEach(cell => { cell.hidden = false; });
+  }
+
+  const transactionPageSize = isAdminUser ? 5 : 10;
+  let transactionPage = 1;
+  let transactionFilterKey = '';
+  const transactionPager = document.getElementById('transactionPager');
+  const transactionDateFilter = document.getElementById('transactionDateFilter');
+  transactionDateFilter.addEventListener('change', applyTransactionFilters);
+  document.getElementById('transactionFilterReset').addEventListener('click', () => {
+    transactionDateFilter.value = '';
+    if (transactionSearch) transactionSearch.value = '';
+    if (transactionUserFilter) transactionUserFilter.value = 'all';
+    applyTransactionFilters();
+  });
+  document.getElementById('transactionPrevious').addEventListener('click', () => { transactionPage--; applyTransactionFilters(); });
+  document.getElementById('transactionNext').addEventListener('click', () => { transactionPage++; applyTransactionFilters(); });
+  function applyTransactionFilters() {
+    const query = transactionSearch.value.trim().toLowerCase().replace(/\s+/g, ' ');
+    const matchingUserIds = isAdminUser && query ? Object.keys(transactionUsersById).filter((id) =>
+      transactionUsersById[id].toLowerCase().replace(/\s+/g, ' ').includes(query) ||
+      transactionUsernamesById[id].includes(query) ||
+      (transactionStaffLabels[id] || '').toLowerCase().includes(query)
+    ) : [];
+    const userMatches = new Set(matchingUserIds);
+    const userId = isAdminUser && transactionUserFilter ? transactionUserFilter.value : 'all';
+    const date = transactionDateFilter.value;
+    const key = JSON.stringify([query, userId, transactionCategory, date]);
+    if (key !== transactionFilterKey) transactionPage = 1;
+    transactionFilterKey = key;
+    const matchingRows = [];
+    const matchingIds = new Set();
+    transactionTable.querySelector('.transaction-empty')?.remove();
+    transactionTable.querySelectorAll('.transaction-row:not(.head)').forEach((row) => {
+      const matchesSearch = userMatches.size
+        ? userMatches.has(row.dataset.userId)
+        : !query || (row.dataset.search || '').includes(query);
+      const matchesUser = userId === 'all' || row.dataset.userId === String(userId);
+      const matchesCategory = transactionCategory === 'deleted'
+        ? row.dataset.manuallyArchived === 'true'
+        : row.dataset.manuallyArchived !== 'true';
+      row.hidden = true;
+      const matchesDate = !date || row.dataset.txnDate === date;
+      if (matchesSearch && matchesUser && matchesDate) {
+        matchingIds.add(row.dataset.transactionId);
+        if (matchesCategory) matchingRows.push(row);
+      }
+    });
+    const scoped = isAdminUser && (query || userId !== 'all' || date);
+    updateTransactionCards(scoped ? allTransactionRows.filter(tx => matchingIds.has(String(tx.id))) : allTransactionRows);
+    const shown = matchingRows.length;
+    const pages = Math.max(1, Math.ceil(shown / transactionPageSize));
+    transactionPage = Math.max(1, Math.min(transactionPage, pages));
+    const pageStart = (transactionPage - 1) * transactionPageSize;
+    matchingRows.slice(pageStart, pageStart + transactionPageSize).forEach(row => { row.hidden = false; });
+    transactionPager.hidden = pages === 1;
+    document.getElementById('transactionPageLabel').textContent = 'Page ' + transactionPage + ' of ' + pages;
+    document.getElementById('transactionPrevious').disabled = transactionPage === 1;
+    document.getElementById('transactionNext').disabled = transactionPage === pages;
+    const countLabel = document.getElementById('transactionCountLabel');
+    if (countLabel) countLabel.textContent = shown + (shown === 1 ? ' transaction' : ' transactions');
+    const title = document.getElementById('transactionTableTitle');
+    transactionTable.dataset.category = transactionCategory;
+    if (title) title.textContent = ({ all: 'All Transactions', cashout: 'Cash Out Transactions', deleted: 'Archived Transactions' })[transactionCategory];
+    document.querySelectorAll('[data-transaction-category]').forEach((card) => {
+      const active = card.dataset.transactionCategory === transactionCategory;
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-pressed', String(active));
+    });
+    if (!shown) {
+      const empty = document.createElement('div');
+      empty.className = 'transaction-row transaction-empty';
+      empty.textContent = query || date || (isAdminUser && userId !== 'all')
+        ? 'No transactions match your search and filters.'
+        : transactionCategory === 'deleted' ? 'No archived transactions.' : 'No transactions in this category.';
+      transactionTable.appendChild(empty);
+    }
+  }
+
+  async function loadTransactionUsers() {
+    if (!isAdminUser) return;
+    try {
+      const selectedUserId = transactionUserFilter.value;
+      const users = await GcordAPI.listUsers();
+      transactionStaffLabels = GcordAPI.numberedStaffLabels(users);
+      transactionUserFilter.innerHTML = '<option value="all">All users</option>';
+      users.forEach((user) => {
+        const id = String(user.id);
+        const name = user.full_name || [user.first_name, user.middle_name, user.last_name, user.extension_name].filter(Boolean).join(' ') || user.username || ('User #' + id);
+        const role = user.role === 'super_admin' ? 'Super Admin' : (user.role === 'admin' ? 'Admin' : 'Staff');
+        transactionUsersById[id] = name;
+        transactionUsernamesById[id] = (user.username || '').toLowerCase();
+        const option = document.createElement('option');
+        option.value = id;
+        option.textContent = transactionStaffLabels[id] || name + ' (' + role + ')';
+        transactionUserFilter.appendChild(option);
+      });
+      if (Array.from(transactionUserFilter.options).some((option) => option.value === selectedUserId)) transactionUserFilter.value = selectedUserId;
+    } catch (error) {
+      // Transaction rows still remain available; fall back to their user IDs.
+    }
+  }
+
+  function showView(viewName) {
+    const adminTransactions = isAdminUser && viewName === 'transactions';
+    document.body.classList.toggle('admin-transactions', adminTransactions);
+    views.forEach((view) => {
+      view.classList.toggle('active', view.dataset.view === viewName);
+    });
+
+    viewLinks.forEach((link) => {
+      link.classList.toggle('active', link.dataset.viewLink === viewName);
+    });
+
+    document.querySelectorAll('.menu a[data-page]').forEach((link) => {
+      const active = link.getAttribute('data-page') === viewName;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+
+    document.body.classList.remove('notifications-open');
+    if (topbarTitle) topbarTitle.textContent = transactionTitles[viewName] || transactionTitles.dashboard;
+  }
+
+  function formatDeletedAt(value) {
+    if (!value) return 'Not Available';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? 'Not Available' : date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Manila' });
+  }
+
+  async function renderTransactions() {
+    try {
+      await loadTransactionUsers();
+      const records = await GcordTransactions.getAll({ includeDeleted: true });
+      updateStats(records);
+      // Keep transaction 39 out of the Transactions screen while retaining the saved record.
+      allTransactionRows = records.filter((transaction) =>
+        String(transaction.id) !== '39' &&
+        transaction.txnDate &&
+        transaction.txnDate >= '2026-12-01' &&
+        transaction.txnDate < '2027-01-01'
+      );
+
+      transactionTable.replaceChildren(transactionTableHead);
+
+      const transactionOrder = (tx) => Number(tx.isDeleted);
+      const orderedRows = [...allTransactionRows].sort((a, b) => transactionOrder(a) - transactionOrder(b));
+      orderedRows.forEach((tx) => {
+        const status = tx.status;
+        const statusLabel = 'Verified';
+        const search = [
+          tx.ref, tx.recipient, tx.claimant, tx.number, tx.amount, status, tx.date, tx.time, tx.deletionReason, tx.deletedAt,
+          transactionUsersById[String(tx.createdBy)] || ('User #' + (tx.createdBy || ''))
+        ].join(' ').toLowerCase();
+
+        const row = document.createElement('article');
+        row.className = 'transaction-row' + (tx.isManuallyArchived ? ' deleted-row' : '');
+        row.dataset.search = search;
+        row.dataset.userId = String(tx.createdBy || '');
+        row.dataset.transactionId = String(tx.id);
+        row.dataset.deleted = String(!!tx.isDeleted);
+        row.dataset.manuallyArchived = String(tx.isManuallyArchived);
+        row.dataset.txnDate = tx.txnDate || "";
+        row.dataset.dateClaimed = tx.recordedDate || 'Not recorded';
+        row.dataset.editCount = String(tx.editCount);
+        row.dataset.sender = tx.sender || '';
+        row.dataset.senderNumber = tx.senderNumber || '';
+        row.dataset.ref = tx.ref || '';
+        row.dataset.recipient = tx.recipient || '';
+        row.dataset.claimant = tx.claimant || '';
+        row.dataset.number = tx.number || '';
+        row.dataset.date = tx.date || '';
+        row.dataset.time = tx.time || '';
+        row.dataset.amount = tx.amountLabel || GcordTransactions.formatAmount(tx.amount);
+        row.dataset.status = status;
+        row.dataset.deletedAt = tx.deletedAt || '';
+        row.dataset.deletedBy = tx.deletedBy || '';
+        row.dataset.deletedByName = tx.deletedByName || '';
+        row.dataset.deletionReason = tx.deletionReason || '';
+
+        const refCell = document.createElement('div');
+        refCell.className = 'ref-code';
+        const reference = document.createElement('span');
+        reference.className = 'transaction-reference';
+        reference.textContent = tx.ref ? '#' + tx.ref : 'Not recorded';
+        refCell.appendChild(reference);
+        const recordColumns = [];
+        if (isAdminUser) {
+          const type = document.createElement('div');
+          type.className = 'transaction-type-pill';
+          type.textContent = 'Cash Out';
+          const platform = document.createElement('div');
+          platform.className = 'transaction-platform';
+          const logo = document.createElement('img');
+          logo.className = 'gcash-logo';
+          logo.src = 'gcash-logo.png';
+          logo.alt = '';
+          logo.width = 25;
+          logo.height = 21;
+          platform.append(logo, 'GCash');
+          recordColumns.push(type, platform);
+        }
+        const claimantCell = document.createElement('div'); claimantCell.className = 'claimant-cell'; claimantCell.textContent = tx.claimant || 'Not recorded';
+        const dateCell = document.createElement('div'); dateCell.className = 'date-cell'; dateCell.textContent = tx.date || 'Not Available';
+        const claimedCell = document.createElement('div'); claimedCell.className = 'claimed-cell'; claimedCell.textContent = row.dataset.dateClaimed;
+        const timeCell = document.createElement('div'); timeCell.className = 'time-cell'; timeCell.textContent = tx.time || 'Not Available';
+        const amountCell = document.createElement('div'); amountCell.className = 'amount'; amountCell.textContent = tx.amountLabel || GcordTransactions.formatAmount(tx.amount);
+        const statusCell = document.createElement('div'); statusCell.className = 'status-cell';
+        const statusPill = document.createElement('span'); statusPill.className = 'status-pill ' + status; statusPill.textContent = statusLabel; statusCell.appendChild(statusPill);
+        const recorderColumns = [];
+        if (isAdminUser) {
+          const recorder = document.createElement('div');
+          recorder.className = 'recorded-by-cell';
+          const id = String(tx.createdBy || '');
+          recorder.textContent = transactionStaffLabels[id] || transactionUsersById[id] ||
+            (id ? 'User #' + id : 'Not recorded');
+          recorderColumns.push(recorder);
+        }
+        const detailsCell = document.createElement('div'); detailsCell.className = 'action-cell';
+        detailsCell.innerHTML = '<button class="view-details" type="button" aria-label="View transaction details"><svg width="22" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>View</button>';
+        const actionsCell = document.createElement('div'); actionsCell.className = 'actions-cell';
+        const canManage = isAdminUser || String(tx.createdBy) === String(currentUser.id);
+        if (canManage && !tx.isManuallyArchived) {
+          actionsCell.innerHTML = '<div class="transaction-ops">' +
+            (isAdminUser ? '<button class="transaction-op edit-transaction" type="button" aria-label="Edit claimant name" title="Edit claimant name"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 4 4 4M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L4 20Z"/></svg></button>' : '') +
+            '<button class="transaction-op delete delete-transaction" type="button" aria-label="Archive transaction" title="Archive transaction"><svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg>Archive</button></div>';
+        } else {
+          actionsCell.textContent = tx.isManuallyArchived ? 'Archived' : '—';
+        }
+        row.append(refCell, claimantCell, ...recordColumns, dateCell, timeCell, amountCell, statusCell, ...recorderColumns, claimedCell, detailsCell, actionsCell);
+        transactionTable.appendChild(row);
+      });
+      applyTransactionFilters();
+    } catch (err) {
+      document.getElementById('staffDailyTrend').hidden = true;
+      ['overviewTotal', 'overviewVerified', 'overviewCashOut', 'overviewRate', 'overviewAverage'].forEach(function (id) {
+        document.getElementById(id).textContent = '\u2014';
+      });
+      transactionPager.hidden = true;
+      const message = document.createElement('div');
+      message.className = 'transaction-empty transaction-error';
+      message.setAttribute('role', 'alert');
+      message.textContent = 'Failed to load transactions: ' + (err.message || err);
+      transactionTable.replaceChildren(message);
+    }
+  }
+
+  function updateTransactionCards(list) {
+    const active = list.filter(tx => !tx.isManuallyArchived);
+    const cashOut = active.reduce((sum, tx) => tx.status === 'verified' ? sum + (Number(tx.amount) || 0) : sum, 0);
+    document.getElementById('statTotal').textContent = String(active.length);
+    document.getElementById('statDeleted').textContent = String(list.length - active.length);
+    document.getElementById('statCashOut').textContent = GcordTransactions.formatAmount(cashOut);
+  }
+
+  function updateStats(list) {
+    list = list.filter((tx) => !tx.isManuallyArchived);
+    const verified = list.filter((tx) => tx.status === 'verified');
+    const cashOut = verified.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+    const cashOutLabel = GcordTransactions.formatAmount(cashOut);
+    const overviewTotal = document.getElementById('overviewTotal');
+    const overviewVerified = document.getElementById('overviewVerified');
+    const overviewCashOut = document.getElementById('overviewCashOut');
+    if (overviewTotal) overviewTotal.textContent = String(list.length);
+    if (overviewVerified) overviewVerified.textContent = String(verified.length);
+    if (overviewCashOut) overviewCashOut.textContent = cashOutLabel;
+
+    const total = list.length || 0;
+    const vPct = total ? Math.round((verified.length / total) * 100) : 0;
+    const usageV = document.getElementById('usageVerifiedLabel');
+    const donut = document.getElementById('usageDonut');
+    if (usageV) usageV.textContent = vPct + '%(' + verified.length + ')';
+    if (donut) {
+      donut.style.background = total
+        ? ('conic-gradient(#0052CC 0 ' + vPct + '%, #93C5FD ' + vPct + '% 100%)')
+        : '#E2E8F0';
+    }
+
+    renderStaffOverview(list);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderTransactions();
+
+
+    const transactionDetailModal = document.getElementById('transactionDetailModal');
+    const transactionDetailClose = transactionDetailModal?.querySelector('.transaction-detail-close');
+    const detailRecipient = document.getElementById('detailRecipient');
+    const detailNumber = document.getElementById('detailNumber');
+    const detailDate = document.getElementById('detailDate');
+    const detailTime = document.getElementById('detailTime');
+    const detailAmount = document.getElementById('detailAmount');
+    const detailOk = transactionDetailModal?.querySelector('.ok-button');
+    const detailSummary = transactionDetailModal?.querySelector('.transaction-detail-summary');
+
+    function openTransactionDetail(row) {
+      if (!transactionDetailModal) return;
+      detailRecipient.textContent = 'Demo GCash Owner';
+      document.getElementById('detailClaimant').textContent = 'Demo Claimant';
+      detailNumber.textContent = '09XX XXX XXXX';
+      detailDate.textContent = row.dataset.date || '—';
+      detailTime.textContent = row.dataset.time || '—';
+      detailAmount.textContent = row.dataset.amount || '—';
+      const sender = document.getElementById('detailSender');
+      sender.textContent = row.dataset.sender?.trim() ? 'Demo Sender' : '';
+      sender.parentElement.hidden = !sender.textContent;
+      const senderNumber = document.getElementById('detailSenderNumber');
+      senderNumber.textContent = row.dataset.senderNumber?.trim() ? '09XX XXX XXXX' : '';
+      senderNumber.parentElement.hidden = !senderNumber.textContent;
+      document.getElementById('detailDateClaimed').textContent = row.dataset.dateClaimed;
+      document.getElementById('recordedByDetailRow').hidden = !isAdminUser;
+      document.getElementById('detailRecordedBy').textContent = isAdminUser
+        ? transactionStaffLabels[row.dataset.userId] || (transactionUsersById[row.dataset.userId] ? 'Admin account' : 'Account')
+        : '';
+      const deleted = row.dataset.deleted === 'true';
+      document.getElementById('deletedAtDetailRow').hidden = !deleted;
+      document.getElementById('deletedByDetailRow').hidden = !deleted;
+      document.getElementById('deletionReasonDetailRow').hidden = !deleted;
+      document.getElementById('detailDeletedAt').textContent = deleted ? formatDeletedAt(row.dataset.deletedAt) : '';
+      document.getElementById('detailDeletionReason').textContent = deleted ? 'Demo archive reason' : '';
+      document.getElementById('detailDeletedBy').textContent = deleted ? transactionStaffLabels[row.dataset.deletedBy] || 'Demo user' : '';
+      if (detailSummary) detailSummary.textContent = 'Demo reference: DEMO-001. Amount and dates are from the record.';
+      transactionDetailModal.classList.add('active');
+      transactionDetailModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeTransactionDetail() {
+      if (!transactionDetailModal) return;
+      transactionDetailModal.classList.remove('active');
+      transactionDetailModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function showTransactionNotice(message, type) {
+      const notice = document.getElementById('transactionNotice');
+      if (!notice) return;
+      notice.textContent = message;
+      notice.className = 'transaction-notice ' + type;
+      notice.hidden = false;
+      window.clearTimeout(showTransactionNotice.timer);
+      showTransactionNotice.timer = window.setTimeout(() => { notice.hidden = true; }, 5000);
+    }
+
+    transactionTable.addEventListener('click', (event) => {
+      const row = event.target.closest('.transaction-row[data-transaction-id]');
+      if (!row) return;
+      if (event.target.closest('.view-details')) { event.preventDefault(); openTransactionDetail(row); return; }
+      if (event.target.closest('.edit-transaction')) {
+        if (!isAdminUser) return;
+        selectedTransactionRow = row;
+        const transaction = allTransactionRows.find(tx => String(tx.id) === row.dataset.transactionId);
+        if (!transaction || transaction.isManuallyArchived) return;
+        document.getElementById('editClaimantName').value = '';
+        document.getElementById('editTransactionError').hidden = true;
+        document.getElementById('editClaimantDialog').showModal();
+      } else if (event.target.closest('.delete-transaction')) {
+        selectedTransactionRow = row;
+        document.getElementById('deleteConfirmDialog').showModal();
+      }
+    });
+
+    document.getElementById('editClaimantForm')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!isAdminUser || !selectedTransactionRow) return;
+      if (!event.currentTarget.reportValidity()) return;
+      const nameInput = document.getElementById('editClaimantName');
+      const claimantName = nameInput.value.trim();
+      const errorMessage = document.getElementById('editTransactionError');
+      errorMessage.hidden = true;
+      if (!claimantName) {
+        errorMessage.textContent = 'Claimant name is required.';
+        errorMessage.hidden = false;
+        nameInput.focus();
+        return;
+      }
+      const submit = event.currentTarget.querySelector('[type="submit"]');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      const transactionId = selectedTransactionRow.dataset.transactionId;
+      try {
+        await GcordAPI.updateTransactionClaimant(transactionId, claimantName);
+        document.getElementById('editClaimantDialog').close();
+        await renderTransactions();
+        showTransactionNotice('Transaction updated successfully.', 'success');
+      } catch (error) {
+        if (error.message === 'Deleted transactions cannot be edited.') {
+          await renderTransactions();
+          const transaction = allTransactionRows.find(tx => String(tx.id) === transactionId);
+          if (transaction?.isManuallyArchived) {
+            document.getElementById('editClaimantDialog').close();
+            showTransactionNotice('This transaction has been archived. The list has been refreshed.', 'error');
+            return;
+          }
+          if (transaction?.isDeleted) {
+            errorMessage.textContent = 'The database rejected this automatically archived transaction. Ask an administrator to apply the latest database revision before editing it.';
+            errorMessage.hidden = false;
+            return;
+          }
+        }
+        errorMessage.textContent = error.message || 'Could not update the transaction.';
+        errorMessage.hidden = false;
+      }
+      finally { submit.disabled = false; }
+    });
+
+    const archiveDialog = document.getElementById('deleteReasonDialog');
+    const archiveForm = document.getElementById('deleteReasonForm');
+    const archiveReason = document.getElementById('deleteReason');
+    const archiveError = document.getElementById('archiveError');
+    const archiveSave = archiveForm.querySelector('[type="submit"]');
+    const archiveCancel = archiveForm.querySelector('[data-dialog-close]');
+    function showArchiveError(message) {
+      archiveError.textContent = message;
+      archiveError.hidden = false;
+    }
+
+    document.getElementById('confirmDeleteYes')?.addEventListener('click', () => {
+      document.getElementById('deleteConfirmDialog').close();
+      archiveReason.value = '';
+      archiveError.hidden = true;
+      archiveDialog.showModal();
+      archiveReason.focus();
+    });
+    archiveDialog.addEventListener('cancel', (event) => {
+      if (archiveSave.disabled) event.preventDefault();
+    });
+    archiveForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!selectedTransactionRow || archiveSave.disabled) return;
+      const reason = archiveReason.value.trim();
+      if (!reason) {
+        showArchiveError('Enter a reason for archiving this transaction.');
+        archiveReason.focus();
+        return;
+      }
+      archiveError.hidden = true;
+      archiveSave.disabled = archiveCancel.disabled = archiveReason.readOnly = true;
+      archiveSave.textContent = 'Saving…';
+      try {
+        await GcordAPI.softDeleteTransaction(selectedTransactionRow.dataset.transactionId, reason);
+      } catch (error) {
+        showArchiveError(error.message || 'Could not archive the transaction. Try again.');
+        return;
+      } finally {
+        archiveSave.disabled = archiveCancel.disabled = archiveReason.readOnly = false;
+        archiveSave.textContent = 'Save';
+      }
+      archiveDialog.close();
+      selectedTransactionRow = null;
+      transactionCategory = 'deleted';
+      await renderTransactions();
+      showTransactionNotice('Transaction moved to Archived Transactions successfully.', 'success');
+    });
+    document.querySelectorAll('[data-dialog-close]').forEach((button) => button.addEventListener('click', () => {
+      document.getElementById(button.dataset.dialogClose)?.close();
+    }));
+
+    transactionDetailClose?.addEventListener('click', closeTransactionDetail);
+    detailOk?.addEventListener('click', closeTransactionDetail);
+    transactionDetailModal?.addEventListener('click', (event) => {
+      if (event.target === transactionDetailModal) closeTransactionDetail();
+    });
+  });
+
+  viewLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      showView(link.dataset.viewLink);
+      history.replaceState(null, '', link.getAttribute('href'));
+    });
+  });
+
+  transactionSearch?.addEventListener('input', applyTransactionFilters);
+  transactionUserFilter?.addEventListener('change', applyTransactionFilters);
+  document.querySelectorAll('[data-transaction-category]').forEach((card) => card.addEventListener('click', () => {
+    transactionCategory = card.dataset.transactionCategory;
+    applyTransactionFilters();
+  }));
+
+
+
+  if (location.hash === '#transactions') showView('transactions');
+
+  window.addEventListener('hashchange', () => {
+    showView(location.hash === '#transactions' ? 'transactions' : 'dashboard');
+  });
+</script>
+<div class="transaction-detail-backdrop" id="transactionDetailModal" aria-hidden="true">
+  <div class="transaction-detail-modal" role="dialog" aria-modal="true" aria-labelledby="transactionDetailTitle">
+    <div class="transaction-detail-header">
+      <div>
+        <h2 id="transactionDetailTitle">Transaction Details</h2>
+        <p class="transaction-detail-summary"></p>
+      </div>
+      <button type="button" class="transaction-detail-close" aria-label="Close details">×</button>
+    </div>
+    <div class="transaction-detail-list">
+      <div class="transaction-detail-row"><strong>GCash Owner:</strong><span id="detailRecipient"></span></div>
+      <div class="transaction-detail-row"><strong>Claimed By:</strong><span id="detailClaimant"></span></div>
+      <div class="transaction-detail-row"><strong>Number:</strong><span id="detailNumber"></span></div>
+      <div class="transaction-detail-row"><strong>Date:</strong><span id="detailDate"></span></div>
+      <div class="transaction-detail-row"><strong>Time:</strong><span id="detailTime"></span></div>
+      <div class="transaction-detail-row"><strong>Amount:</strong><span id="detailAmount"></span></div>
+      <div class="transaction-detail-row" hidden><strong>Sender:</strong><span id="detailSender"></span></div>
+      <div class="transaction-detail-row" hidden><strong>Sender mobile:</strong><span id="detailSenderNumber"></span></div>
+      <div class="transaction-detail-row"><strong>Date Claimed:</strong><span id="detailDateClaimed"></span></div>
+      <div class="transaction-detail-row" id="recordedByDetailRow" hidden><strong>Recorded by:</strong><span id="detailRecordedBy"></span></div>
+      <div class="transaction-detail-row" id="deletedAtDetailRow" hidden><strong>Archived:</strong><span id="detailDeletedAt"></span></div>
+      <div class="transaction-detail-row" id="deletedByDetailRow" hidden><strong>Archived by:</strong><span id="detailDeletedBy"></span></div>
+      <div class="transaction-detail-row" id="deletionReasonDetailRow" hidden><strong>Reason:</strong><span id="detailDeletionReason"></span></div>
+    </div>
+    <div class="transaction-detail-actions">
+      <button type="button" class="ok-button">OK</button>
+    </div>
+  </div>
+</div>
+<dialog class="txn-dialog" id="editClaimantDialog" aria-labelledby="editClaimantTitle">
+  <form id="editClaimantForm">
+    <h2 id="editClaimantTitle">Edit transaction</h2>
+    <label>New claimant name<input id="editClaimantName" name="claimant" placeholder="Demo Claimant" required maxlength="160" autocomplete="off" autofocus></label>
+    <div id="editTransactionError" class="txn-edit-error" role="alert" hidden></div>
+    <div class="txn-dialog-actions"><button type="button" data-dialog-close="editClaimantDialog">Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</dialog>
+<dialog class="txn-dialog" id="deleteConfirmDialog" aria-labelledby="deleteConfirmTitle">
+  <h2 id="deleteConfirmTitle">Archive transaction</h2>
+  <p>Do you really want to archive this transaction?</p>
+  <div class="txn-dialog-actions"><button type="button" data-dialog-close="deleteConfirmDialog">No</button><button class="danger" type="button" id="confirmDeleteYes">Yes</button></div>
+</dialog>
+<dialog class="txn-dialog" id="deleteReasonDialog" aria-labelledby="deleteReasonTitle">
+  <form id="deleteReasonForm">
+    <h2 id="deleteReasonTitle">Reason for archiving</h2>
+    <p>This reason, the time, and your account will be saved in the audit history.</p>
+    <label for="deleteReason">Archive reason</label>
+    <textarea id="deleteReason" name="reason" maxlength="500" required aria-describedby="archiveError"></textarea>
+    <div id="archiveError" class="txn-edit-error" role="alert" hidden></div>
+    <div class="txn-dialog-actions"><button type="button" data-dialog-close="deleteReasonDialog">Cancel</button><button class="danger" type="submit">Save</button></div>
+  </form>
+</dialog>
+<script src="staff-account-menu.js?v=staff-only"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+/* Shared dashboard overview, scoped away from transaction pages. */
+.content-grid, .dashboard-grid .overview { display: block; }
+.content-grid .stats, .overview .stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px; margin: 0; width: 100%;
+}
+.content-grid .stat-card, .overview .stat-card {
+  min-width: 0; min-height: 216px; padding: 26px; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: stretch;
+  justify-content: space-between; gap: 16px; text-align: left;
+  background: #fff; border: 1px solid #dce5ef;
+  box-shadow: 0 5px 18px -12px #18375b30; transform: none;
+}
+.content-grid .stat-card:hover { transform: none; }
+.content-grid .stat-card::after { display: none; }
+.content-grid .stat-card .stat-label, .overview .stat-card span {
+  color: #53677f; font-size: 11px; font-weight: 700; letter-spacing: .07em;
+}
+.content-grid .stat-card .stat-value, .overview .stat-card strong {
+  color: #102b49; font-size: clamp(26px, 2.8vw, 42px); line-height: 1.15;
+  font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+  margin: 0; overflow-wrap: anywhere;
+}
+.content-grid .stat-card .stat-note, .overview .stat-card small { color: #61758b; font-size: 12px; line-height: 1.5; }
+.content-grid .stat-card .stat-bar, .overview .staff-meter { height: 4px; background: #e8eef5; }
+.content-grid .stat-total { border-top: 4px solid #1765d5; }
+.content-grid .stat-verified { border-top: 4px solid #20976b; }
+.content-grid .stat-duplicate { border-top: 4px solid #db6379; }
+.stat-total .stat-icon { color: #1765d5; background: #eaf2ff; }
+@media (max-width: 1100px) {
+  .content-grid .stats, .overview .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .content-grid .stats, .overview .stats { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .content-grid .stat-card, .overview .stat-card { min-height: 180px; padding: 22px; }
+}
+
+  :is(.admin-overview, .staff-overview) .page-banner {
+    padding: clamp(22px, 4vw, 42px);
+    border-radius: 24px;
+    background: radial-gradient(ellipse at 88% 5%, #60a5fa75, transparent 46%), linear-gradient(115deg, #082b64, var(--sidebar) 70%, #1765d5);
+    box-shadow: 0 22px 42px -26px #06449680;
+  }
+  :is(.admin-overview, .staff-overview) .page-banner::before { content: none; }
+  :is(.admin-overview, .staff-overview) .page-banner h1 { font-size: clamp(28px, 4vw, 46px); }
+  :is(.admin-overview, .staff-overview) .page-banner p { position: relative; margin: 8px 0 0; color: #e6f1ff; font-size: 14px; }
+  :is(.admin-overview, .staff-overview) .content-grid .stats {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    gap: 14px;
+  }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-card {
+    grid-column: auto;
+    min-height: 174px;
+    padding: clamp(14px, 2vw, 22px);
+    gap: 11px;
+    border: 1px solid #dce7f5;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 26px -22px #123e7875;
+    justify-content: flex-start;
+  }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-total {
+    grid-column: auto;
+    border-color: #195dbe;
+    background: radial-gradient(circle at 90% 12%, #3786f2 0, transparent 44%), linear-gradient(120deg, #0a367b, var(--sidebar));
+  }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-rate { background: linear-gradient(145deg, #fff, #e8f2ff); }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-verified { background: #f3fcf8; border-color: #d3ebdf; }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-value { color: #102b49; font-size: clamp(26px, 3vw, 42px); }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-total :is(.stat-label, .stat-note) { color: #eef6ff; }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-total .stat-bar { background: #ffffff35; }
+  :is(.admin-overview, .staff-overview) .content-grid .stat-total .stat-value { color: #fff; }
+  :is(.admin-overview, .staff-overview) .stat-rate .stat-icon { color: #1859ae; background: #dbeaff; font-size: 19px; font-weight: 800; }
+  :is(.admin-overview, .staff-overview) .stat-head { align-items: center; }
+  :is(.admin-overview, .staff-overview) .stat-bar { margin-top: auto; }
+
+.staff-overview .stat-cash { container-type: inline-size; }
+.staff-overview .stat-cash .stat-value {
+  font-size: clamp(12px, 10.5cqi, 42px);
+  white-space: nowrap;
+}
+.staff-daily-trend {
+  margin-top: 14px;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #dce7f5;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 26px -22px #123e7875;
+}
+.staff-daily-trend header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.staff-daily-trend h2 { color: #102b49; font-size: 17px; }
+.staff-daily-trend header span {
+  background: #edf5ff;
+  color: #225390;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+#dailyTransactionGraph, #staffDailyGraph {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 18vw, 150px);
+}
+.daily-counts {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.daily-counts time { display: block; color: #53677f; }
