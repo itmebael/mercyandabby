@@ -263,6 +263,22 @@
     text-align: center;
   }
   .ocr-progress.show { display: block; }
+  .ocr-progress:empty {
+    min-width: 0;
+    padding: 10px;
+    border-radius: 50%;
+  }
+  .ocr-progress:empty::before {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: receiptSpin .8s linear infinite;
+  }
+  @keyframes receiptSpin { to { transform: rotate(360deg); } }
   .actions {
     width: min(420px, 100%);
     display: grid;
@@ -452,7 +468,7 @@
                   <span class="scan-line" id="scanLine"></span>
                 </div>
               </div>
-              <div class="ocr-progress" id="ocrProgress">Reading GCash receipt…</div>
+              <div class="ocr-progress" id="ocrProgress" role="status" aria-label="Checking receipt"></div>
             </div>
 
             <div class="actions">
@@ -997,21 +1013,17 @@
     toast.className = 'toast';
     closeResult();
     ocrProgress.classList.add('show');
-    ocrProgress.textContent = 'Reading GCash receipt… 0%';
+    ocrProgress.textContent = '';
     document.getElementById('captureBtn').disabled = true;
     document.getElementById('uploadBtn').disabled = true;
 
     try {
       var imageDataUrl = await imageToDataUrl(imageSource);
-      ocrProgress.textContent = 'Checking receipt with Roboflow...';
       var roboflowResult = await runRoboflow(imageDataUrl);
       if (roboflowResult && roboflowResult.rejected) throw new Error(roboflowResult.error);
       var parsed = GcordTransactions.parseRoboflowResult(roboflowResult);
       var fallbackReviewMessage = roboflowResult && (roboflowResult.reviewMessage || roboflowResult.warning)
         || 'Cloud scanning was unavailable. These details came from local OCR; check them against the receipt before saving.';
-      if (roboflowResult && roboflowResult.fallback) {
-        ocrProgress.textContent = 'Roboflow unavailable — reading receipt locally...';
-      }
       if (!parsed || !parsed.recipient || !parsed.number) {
         ocrProgress.textContent = 'Reading receipt text... 0%';
         try {
